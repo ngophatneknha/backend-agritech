@@ -1,0 +1,472 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.iot.iotland.landplot.mapper.LandPlotMapper">
+
+    <resultMap id="LandPlotResultMap" type="com.iot.iotland.landplot.entity.LandPlot">
+        <id property="landPlotId" column="id_plot"/>
+        <result property="codeIotLandplot" column="code_iot_landplot"/>
+        <result property="domainId" column="id_domain"/>
+        <result property="codeIotDomain" column="code_iot_domain"/>
+        <result property="domainName" column="domain_name"/>
+        <result property="userId" column="user_id"/>
+        <result property="codeIotUser" column="code_iot_user"/>
+        <result property="userName" column="user_name"/>
+        <result property="phoneNumber" column="phone_number"/>
+        <result property="name" column="name"/>
+        <result property="area" column="area"/>
+        <result property="soilType" column="soil_type"/>
+        <result property="latitude" column="latitude"/>
+        <result property="longitude" column="longitude"/>
+        <result property="createdAt" column="created_day"/>
+        <result property="updatedAt" column="updated_day"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+    </resultMap>
+
+    <select id="findAllPaged" resultMap="LandPlotResultMap">
+        SELECT lp.id_plot
+             , lp.code_iot_landplot
+             , lp.name
+             , lp.area
+             , lp.soil_type
+             , lp.latitude
+             , lp.longitude
+             , lp.id_domain
+             , d.code_iot_domain
+             , d.name     AS domain_name
+             , lp.user_id
+             , u.code_iot_user
+             , u.username AS user_name
+             , u.phone_number
+             , lp.created_by
+             , lp.created_day
+             , lp.updated_by
+             , lp.updated_day
+        FROM u_land_plot lp
+        WHERE lp.user_id = #{userId} LEFT JOIN u_domain d
+        ON d.id_domain = lp.id_domain
+            LEFT JOIN sys_user u ON u.user_id = lp.user_id
+        ORDER BY lp.created_day DESC
+                , lp.id_plot DESC
+            LIMIT #{limit}
+        OFFSET #{offset}
+    </select>
+
+    <select id="findById" parameterType="int" resultMap="LandPlotResultMap">
+        SELECT lp.id_plot
+             , lp.code_iot_landplot
+             , lp.name
+             , lp.area
+             , lp.soil_type
+             , lp.latitude
+             , lp.longitude
+             , lp.id_domain
+             , d.code_iot_domain
+             , d.name     AS domain_name
+             , lp.user_id
+             , u.code_iot_user
+             , u.username AS user_name
+             , u.phone_number
+             , lp.created_by
+             , lp.created_day
+             , lp.updated_by
+             , lp.updated_day
+        FROM u_land_plot lp
+                 LEFT JOIN u_domain d ON d.id_domain = lp.id_domain
+                 LEFT JOIN sys_user u ON u.user_id = lp.user_id
+        WHERE lp.id_plot = #{landPlotId}
+    </select>
+
+    <select id="findByDomainId" parameterType="int" resultMap="LandPlotResultMap">
+        SELECT lp.id_plot
+             , lp.code_iot_landplot
+             , lp.name
+             , lp.area
+             , lp.soil_type
+             , lp.latitude
+             , lp.longitude
+             , lp.id_domain
+             , d.code_iot_domain
+             , d.name     AS domain_name
+             , lp.user_id
+             , u.code_iot_user
+             , u.username AS user_name
+             , u.phone_number
+             , lp.created_by
+             , lp.created_day
+             , lp.updated_by
+             , lp.updated_day
+        FROM u_land_plot lp
+                 LEFT JOIN u_domain d ON d.id_domain = lp.id_domain
+                 LEFT JOIN sys_user u ON u.user_id = lp.user_id
+        WHERE lp.id_domain = #{domainId}
+    </select>
+
+    <insert id="insert"
+            parameterType="com.iot.iotland.landplot.entity.LandPlot"
+            useGeneratedKeys="true"
+            keyProperty="landPlotId"
+            keyColumn="id_plot">
+        INSERT INTO u_land_plot ( user_id
+                                , name
+                                , area
+                                , soil_type
+                                , latitude
+                                , longitude
+                                , id_domain
+                                , created_by
+                                , created_day
+                                , updated_by
+                                , updated_day)
+        VALUES ( #{userId}
+               , #{name}
+               , #{area}
+               , #{soilType}
+               , #{latitude}
+               , #{longitude}
+               , #{domainId}
+               , #{createdBy}
+               , NOW(),
+                 #{updatedBy},
+                 NOW())
+    </insert>
+
+    <update id="update" parameterType="com.iot.iotland.landplot.entity.LandPlot">
+        UPDATE u_land_plot
+        SET name        = #{name}
+          , area        = #{area}
+          , soil_type   = #{soilType}
+          , latitude    = #{latitude}
+          , longitude   = #{longitude}
+          , id_domain   = #{domainId}
+          , user_id     = #{userId}
+          , updated_day = NOW()
+          , updated_by  = #{updatedBy}
+        WHERE id_plot = #{landPlotId}
+    </update>
+
+    <update id="updateCode">
+        UPDATE u_land_plot
+        SET code_iot_landplot = #{codeIotLandplot},
+            updated_by        = #{updatedBy},
+            updated_day       = NOW()
+        WHERE id_plot = #{landPlotId}
+    </update>
+
+    <delete id="delete" parameterType="int">
+        DELETE
+        FROM u_land_plot
+        WHERE id_plot = #{landPlotId}
+    </delete>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(1)
+        FROM u_land_plot
+    </select>
+
+    <!--  NEW: GET BY REFERENCE QUERIES  -->
+
+    <select id="findByCode" parameterType="string" resultMap="LandPlotResultMap">
+        SELECT lp.id_plot
+             , lp.code_iot_landplot
+             , lp.name
+             , lp.area
+             , lp.soil_type
+             , lp.latitude
+             , lp.longitude
+             , lp.id_domain
+             , d.code_iot_domain
+             , d.name     AS domain_name
+             , lp.user_id
+             , u.code_iot_user
+             , u.username AS user_name
+             , u.phone_number
+             , lp.created_by
+             , lp.created_day
+             , lp.updated_by
+             , lp.updated_day
+        FROM u_land_plot lp
+                 LEFT JOIN u_domain d ON d.id_domain = lp.id_domain
+                 LEFT JOIN sys_user u ON u.user_id = lp.user_id
+        WHERE lp.code_iot_landplot = #{codeIotLandplot}
+    </select>
+
+    <select id="findByName" parameterType="string" resultMap="LandPlotResultMap">
+        SELECT lp.id_plot
+             , lp.code_iot_landplot
+             , lp.name
+             , lp.area
+             , lp.soil_type
+             , lp.latitude
+             , lp.longitude
+             , lp.id_domain
+             , d.code_iot_domain
+             , d.name     AS domain_name
+             , lp.user_id
+             , u.code_iot_user
+             , u.username AS user_name
+             , u.phone_number
+             , lp.created_by
+             , lp.created_day
+             , lp.updated_by
+             , lp.updated_day
+        FROM u_land_plot lp
+                 LEFT JOIN u_domain d ON d.id_domain = lp.id_domain
+                 LEFT JOIN sys_user u ON u.user_id = lp.user_id
+        WHERE lp.name = #{name}
+    </select>
+
+    <select id="findAllByDomainId" parameterType="int" resultMap="LandPlotResultMap">
+        SELECT lp.id_plot
+             , lp.code_iot_landplot
+             , lp.name
+             , lp.area
+             , lp.soil_type
+             , lp.latitude
+             , lp.longitude
+             , lp.id_domain
+             , d.code_iot_domain
+             , d.name     AS domain_name
+             , lp.user_id
+             , u.code_iot_user
+             , u.username AS user_name
+             , u.phone_number
+             , lp.created_by
+             , lp.created_day
+             , lp.updated_by
+             , lp.updated_day
+        FROM u_land_plot lp
+                 LEFT JOIN u_domain d ON d.id_domain = lp.id_domain
+                 LEFT JOIN sys_user u ON u.user_id = lp.user_id
+        WHERE lp.id_domain = #{domainId}
+        ORDER BY lp.name ASC
+    </select>
+
+    <select id="findAllByUserId" parameterType="int" resultMap="LandPlotResultMap">
+        SELECT lp.id_plot
+             , lp.code_iot_landplot
+             , lp.name
+             , lp.area
+             , lp.soil_type
+             , lp.latitude
+             , lp.longitude
+             , lp.id_domain
+             , d.code_iot_domain
+             , d.name     AS domain_name
+             , lp.user_id
+             , u.code_iot_user
+             , u.username AS user_name
+             , u.phone_number
+             , lp.created_by
+             , lp.created_day
+             , lp.updated_by
+             , lp.updated_day
+        FROM u_land_plot lp
+                 LEFT JOIN u_domain d ON d.id_domain = lp.id_domain
+                 LEFT JOIN sys_user u ON u.user_id = lp.user_id
+        WHERE lp.user_id = #{userId}
+        ORDER BY lp.name ASC
+    </select>
+
+    <select id="findBySoilType" parameterType="string" resultMap="LandPlotResultMap">
+        SELECT lp.id_plot
+             , lp.code_iot_landplot
+             , lp.name
+             , lp.area
+             , lp.soil_type
+             , lp.latitude
+             , lp.longitude
+             , lp.id_domain
+             , d.code_iot_domain
+             , d.name     AS domain_name
+             , lp.user_id
+             , u.code_iot_user
+             , u.username AS user_name
+             , u.phone_number
+             , lp.created_by
+             , lp.created_day
+             , lp.updated_by
+             , lp.updated_day
+        FROM u_land_plot lp
+                 LEFT JOIN u_domain d ON d.id_domain = lp.id_domain
+                 LEFT JOIN sys_user u ON u.user_id = lp.user_id
+        WHERE lp.soil_type = #{soilType}
+        ORDER BY lp.name ASC
+    </select>
+
+    <select id="findByUserIdAndDomainId" resultMap="LandPlotResultMap">
+        SELECT lp.id_plot
+             , lp.code_iot_landplot
+             , lp.name
+             , lp.area
+             , lp.soil_type
+             , lp.latitude
+             , lp.longitude
+             , lp.id_domain
+             , d.code_iot_domain
+             , d.name     AS domain_name
+             , lp.user_id
+             , u.code_iot_user
+             , u.username AS user_name
+             , u.phone_number
+             , lp.created_by
+             , lp.created_day
+             , lp.updated_by
+             , lp.updated_day
+        FROM u_land_plot lp
+                 LEFT JOIN u_domain d ON d.id_domain = lp.id_domain
+                 LEFT JOIN sys_user u ON u.user_id = lp.user_id
+        WHERE lp.user_id = #{userId}
+          AND lp.id_domain = #{domainId}
+        ORDER BY lp.name ASC
+    </select>
+
+    <!-- SEARCH PAGEABLE-->
+
+    <sql id="landPlot_Search_Where">
+        <where>
+
+            <if test="userId != null">
+                AND lp.user_id = #{userId}
+            </if>
+
+            <if test="keyword != null and keyword != ''">
+                (
+                LOWER(lp.name) LIKE CONCAT('%', LOWER(#{keyword}), '%') OR
+                LOWER(lp.soil_type) LIKE CONCAT('%', LOWER(#{keyword}), '%') OR
+                LOWER(lp.code_iot_landplot) LIKE CONCAT('%', LOWER(#{keyword}), '%') OR
+                LOWER(d.code_iot_domain) LIKE CONCAT('%', LOWER(#{keyword}), '%') OR
+                LOWER(u.code_iot_user) LIKE CONCAT('%', LOWER(#{keyword}), '%')
+                )
+            </if>
+
+            <if test="codeIotLandplot != null and codeIotLandplot.trim() != ''">
+                AND LOWER (lp.code_iot_landplot) LIKE CONCAT('%', LOWER(#{codeIotLandplot}), '%')
+            </if>
+
+            <if test="name != null and name != ''">
+                AND LOWER(lp.name) LIKE CONCAT('%', LOWER(#{name}), '%')
+            </if>
+
+            <if test="soilType != null and soilType != ''">
+                AND LOWER(lp.soil_type) LIKE CONCAT('%', LOWER(#{soilType}), '%')
+            </if>
+
+            <if test="domainName != null and domainName.trim() != ''">
+                AND LOWER(d.name) LIKE CONCAT('%', LOWER(#{domainName}), '%')
+            </if>
+
+            <if test="codeIotDomain != null and codeIotDomain.trim() != ''">
+                AND LOWER (d.code_iot_domain) LIKE CONCAT('%', LOWER(#{codeIotDomain}), '%')
+            </if>
+
+            <if test="userName != null and userName.trim() != ''">
+                AND LOWER (u.username) LIKE CONCAT('%', LOWER(#{userName}), '%')
+            </if>
+
+            <if test="codeIotUser != null and codeIotUser.trim() != ''">
+                AND u.code_iot_user = #{codeIotUser}
+            </if>
+
+            <if test="phoneNumber != null and phoneNumber.trim() != ''">
+                AND LOWER (u.phone_number) LIKE CONCAT('%', LOWER(#{phoneNumber}), '%')
+            </if>
+
+        </where>
+    </sql>
+
+    <select id="searchLandPlots" parameterType="map" resultMap="LandPlotResultMap">
+        SELECT
+        lp.id_plot
+        , lp.code_iot_landplot
+        , lp.name
+        , lp.area
+        , lp.soil_type
+        , lp.latitude
+        , lp.longitude
+        , lp.id_domain
+        , d.code_iot_domain
+        , d.name AS domain_name
+        , lp.user_id
+        , u.code_iot_user
+        , u.username AS user_name
+        , u.phone_number
+        , lp.created_by
+        , lp.created_day
+        , lp.updated_by
+        , lp.updated_day
+        FROM u_land_plot lp
+        LEFT JOIN u_domain d ON d.id_domain = lp.id_domain
+        LEFT JOIN sys_user u ON u.user_id = lp.user_id
+        <include refid="landPlot_Search_Where"/>
+        ORDER BY lp.created_day DESC
+        , lp.id_plot DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countSearchLandPlots" parameterType="map" resultType="long">
+        SELECT COUNT(1)
+        FROM u_land_plot lp
+        LEFT JOIN u_domain d ON d.id_domain = lp.id_domain
+        LEFT JOIN sys_user u ON u.user_id = lp.user_id
+        <include refid="landPlot_Search_Where"/>
+    </select>
+
+    <!--  VALIDATION QUERIES -->
+
+    <select id="existsByName" parameterType="string" resultType="boolean">
+        SELECT COUNT(1) > 0
+        FROM u_land_plot lp
+        WHERE lp.name = #{name}
+    </select>
+
+    <select id="existsByNameAndNotId" resultType="boolean">
+        SELECT COUNT(1) > 0
+        FROM u_land_plot lp
+        WHERE lp.name = #{name}
+          AND lp.id_plot != #{landPlotId}
+    </select>
+
+    <select id="existsUserById" parameterType="int" resultType="boolean">
+        SELECT COUNT(1) > 0
+        FROM sys_user u
+        WHERE u.user_id = #{userId}
+    </select>
+
+    <select id="existsDomainById" parameterType="int" resultType="boolean">
+        SELECT COUNT(1) > 0
+        FROM u_domain d
+        WHERE d.id_domain = #{domainId}
+    </select>
+
+    <select id="existsByCoordinates" resultType="boolean">
+        SELECT COUNT(1) > 0
+        FROM u_land_plot lp
+        WHERE lp.longitude = #{longitude}
+          AND lp.latitude = #{latitude}
+    </select>
+
+    <select id="existsByCoordinatesAndNotId" resultType="boolean">
+        SELECT COUNT(1) > 0
+        FROM u_land_plot lp
+        WHERE lp.longitude = #{longitude}
+          AND lp.latitude = #{latitude}
+          AND lp.id_plot != #{landPlotId}
+    </select>
+
+    <select id="existsById" parameterType="int" resultType="boolean">
+        SELECT COUNT(1) > 0
+        FROM u_land_plot lp
+        WHERE lp.id_plot = #{landPlotId}
+    </select>
+
+    <select id="existsByCode" parameterType="string" resultType="boolean">
+        SELECT COUNT(1) > 0
+        FROM u_land_plot lp
+        WHERE lp.code_iot_landplot = #{codeIotLandplot}
+    </select>
+
+</mapper>

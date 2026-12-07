@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.iot.iotland.app_content.mapper.StaticPageMapper">
+
+    <resultMap id="StaticPageResultMap" type="com.iot.iotland.app_content.entity.StaticPage">
+        <id property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="slug" column="slug"/>
+        <result property="content" column="content"/>
+        <result property="createdAt" column="created_day"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedAt" column="updated_day"/>
+        <result property="updatedBy" column="updated_by"/>
+    </resultMap>
+
+    <sql id="StaticPage">
+        SELECT
+            id,
+            title,
+            slug,
+            content,
+            status,
+            created_day,
+            created_by,
+            updated_day,
+            updated_by
+        FROM static_pages
+    </sql>
+
+    <!-- create -->
+    <insert id="insert" parameterType="com.iot.iotland.app_content.entity.StaticPage" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO static_pages (
+            title,
+            slug,
+            content,
+            status
+        )
+        VALUES (
+            #{title},
+            #{slug},
+            #{content},
+            #{status}
+        )
+    </insert>
+
+    <!-- update page -->
+    <update id="update" parameterType="com.iot.iotland.app_content.entity.StaticPage">
+        UPDATE static_pages
+        SET
+            title = #{title},
+            content = #{content},
+            updated_day = NOW(),
+            updated_by = #{updatedBy}
+        WHERE id = #{id}
+    </update>
+
+    <!-- delete -->
+    <delete id="deleteById" parameterType="long">
+        DELETE FROM static_pages
+        WHERE id = #{id}
+    </delete>
+
+    <!-- list page -->
+    <select id="findAll" resultMap="StaticPageResultMap">
+        <include refid="StaticPage"/>
+        WHERE status = 'ACTIVE'
+        ORDER BY created_day DESC
+    </select>
+
+    <!-- detail by slug -->
+    <select id="findBySlug" parameterType="string" resultMap="StaticPageResultMap">
+        <include refid="StaticPage"/>
+        WHERE slug = #{slug}
+        LIMIT 1
+    </select>
+
+
+    <!-- detail by id -->
+    <select id="findById" parameterType="long" resultMap="StaticPageResultMap">
+        <include refid="StaticPage"/>
+        WHERE id = #{id}
+    </select>
+
+
+</mapper>

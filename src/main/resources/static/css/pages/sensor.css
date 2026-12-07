@@ -1,0 +1,66 @@
+#sensorTable tbody tr:hover {
+  background-color: #f8f9fa;
+  cursor: pointer;
+}
+
+.sensor-status-active {
+  color: #00a100;
+  background: #e7ffb9;
+}
+
+.sensor-status-inactive {
+  color: #ff0000;
+  background: #fdd7da;
+}
+
+.threshold-section {
+  border-top: 1px solid #e7dccf;
+  margin-top: 8px;
+  padding-top: 16px;
+}
+
+.threshold-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.threshold-summary-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.threshold-label {
+  color: #5d5145;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.threshold-message {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 5px 8px;
+}
+
+.threshold-over {
+  background: #fee4e2;
+  border: 1px solid #fda29b;
+  color: #b42318;
+}
+
+.threshold-stable {
+  background: #ecfdf3;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+}
+
+.threshold-under {
+  background: #fef0c7;
+  border: 1px solid #fedf89;
+  color: #b54708;
+}

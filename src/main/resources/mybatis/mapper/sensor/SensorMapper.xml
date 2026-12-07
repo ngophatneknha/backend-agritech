@@ -1,0 +1,801 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.iot.iotland.sensor.mapper.SensorMapper">
+    <resultMap id="SensorResultMap" type="com.iot.iotland.sensor.entity.Sensor">
+        <id property="sensorId" column="id_sensor"/>
+        <result property="sensorCode" column="sensor_code"/>
+        <result property="installDate" column="install_date"/>
+        <result property="status" column="status"/>
+        <result property="thresholdSoilEcMax" column="threshold_soil_ec_max"/>
+        <result property="thresholdSoilEcMin" column="threshold_soil_ec_min"/>
+        <result property="thresholdSoilMoistureMax" column="threshold_soil_moisture_max"/>
+        <result property="thresholdSoilMoistureMin" column="threshold_soil_moisture_min"/>
+        <result property="thresholdSoilTemperatureMax" column="threshold_soil_temperature_max"/>
+        <result property="thresholdSoilTemperatureMin" column="threshold_soil_temperature_min"/>
+        <result property="thresholdSoilPhMax" column="threshold_soil_ph_max"/>
+        <result property="thresholdSoilPhMin" column="threshold_soil_ph_min"/>
+        <result property="thresholdNitoMax" column="threshold_nito_max"/>
+        <result property="thresholdNitoMin" column="threshold_nito_min"/>
+        <result property="thresholdPhotphoMax" column="threshold_photpho_max"/>
+        <result property="thresholdPhotphoMin" column="threshold_photpho_min"/>
+        <result property="thresholdKaliMax" column="threshold_kali_max"/>
+        <result property="thresholdKaliMin" column="threshold_kali_min"/>
+        <result property="thresholdBatteryLevelMax" column="threshold_battery_level_max"/>
+        <result property="thresholdBatteryLevelMin" column="threshold_battery_level_min"/>
+        <result property="thresholdAirTemperatureMax" column="threshold_air_temperature_max"/>
+        <result property="thresholdAirTemperatureMin" column="threshold_air_temperature_min"/>
+        <result property="thresholdAirHumidityMax" column="threshold_air_humidity_max"/>
+        <result property="thresholdAirHumidityMin" column="threshold_air_humidity_min"/>
+        <result property="landPlotId" column="id_plot"/>
+        <result property="domainId" column="id_domain"/>
+        <result property="userId" column="user_id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="createdAt" column="created_day"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="updatedAt" column="updated_day"/>
+    </resultMap>
+
+    <!-- BASIC CRUD -->
+    <select id="findById" parameterType="int" resultMap="SensorResultMap">
+        SELECT
+            id_sensor,
+            sensor_code,
+            install_date,
+            status,
+            threshold_soil_ec_max,
+            threshold_soil_ec_min,
+            threshold_soil_moisture_max,
+            threshold_soil_moisture_min,
+            threshold_soil_temperature_max,
+            threshold_soil_temperature_min,
+            threshold_soil_ph_max,
+            threshold_soil_ph_min,
+            threshold_nito_max,
+            threshold_nito_min,
+            threshold_photpho_max,
+            threshold_photpho_min,
+            threshold_kali_max,
+            threshold_kali_min,
+            threshold_battery_level_max,
+            threshold_battery_level_min,
+            threshold_air_temperature_max,
+            threshold_air_temperature_min,
+            threshold_air_humidity_max,
+            threshold_air_humidity_min,
+            id_plot,
+            id_domain,
+            user_id,
+            created_by,
+            created_day,
+            updated_by,
+            updated_day
+        FROM u_sensor
+        WHERE id_sensor = #{sensorId}
+    </select>
+
+    <select id="findAll" resultMap="SensorResultMap">
+        SELECT
+            id_sensor,
+            sensor_code,
+            install_date,
+            status,
+            threshold_soil_ec_max,
+            threshold_soil_ec_min,
+            threshold_soil_moisture_max,
+            threshold_soil_moisture_min,
+            threshold_soil_temperature_max,
+            threshold_soil_temperature_min,
+            threshold_soil_ph_max,
+            threshold_soil_ph_min,
+            threshold_nito_max,
+            threshold_nito_min,
+            threshold_photpho_max,
+            threshold_photpho_min,
+            threshold_kali_max,
+            threshold_kali_min,
+            threshold_battery_level_max,
+            threshold_battery_level_min,
+            threshold_air_temperature_max,
+            threshold_air_temperature_min,
+            threshold_air_humidity_max,
+            threshold_air_humidity_min,
+            id_plot,
+            id_domain,
+            user_id,
+            created_by,
+            created_day,
+            updated_by,
+            updated_day
+        FROM u_sensor
+        ORDER BY id_sensor DESC
+    </select>
+
+    <insert id="insert" parameterType="com.iot.iotland.sensor.entity.Sensor" useGeneratedKeys="true" keyProperty="sensorId">
+        INSERT INTO u_sensor (
+            sensor_code,
+            install_date,
+            status,
+            threshold_soil_ec_max,
+            threshold_soil_ec_min,
+            threshold_soil_moisture_max,
+            threshold_soil_moisture_min,
+            threshold_soil_temperature_max,
+            threshold_soil_temperature_min,
+            threshold_soil_ph_max,
+            threshold_soil_ph_min,
+            threshold_nito_max,
+            threshold_nito_min,
+            threshold_photpho_max,
+            threshold_photpho_min,
+            threshold_kali_max,
+            threshold_kali_min,
+            threshold_battery_level_max,
+            threshold_battery_level_min,
+            threshold_air_temperature_max,
+            threshold_air_temperature_min,
+            threshold_air_humidity_max,
+            threshold_air_humidity_min,
+            id_plot,
+            id_domain,
+            user_id,
+            created_by,
+            created_day,
+            updated_by,
+            updated_day
+        ) VALUES (
+            #{sensorCode},
+            #{installDate},
+            #{status},
+            #{thresholdSoilEcMax},
+            #{thresholdSoilEcMin},
+            #{thresholdSoilMoistureMax},
+            #{thresholdSoilMoistureMin},
+            #{thresholdSoilTemperatureMax},
+            #{thresholdSoilTemperatureMin},
+            #{thresholdSoilPhMax},
+            #{thresholdSoilPhMin},
+            #{thresholdNitoMax},
+            #{thresholdNitoMin},
+            #{thresholdPhotphoMax},
+            #{thresholdPhotphoMin},
+            #{thresholdKaliMax},
+            #{thresholdKaliMin},
+            #{thresholdBatteryLevelMax},
+            #{thresholdBatteryLevelMin},
+            #{thresholdAirTemperatureMax},
+            #{thresholdAirTemperatureMin},
+            #{thresholdAirHumidityMax},
+            #{thresholdAirHumidityMin},
+            #{landPlotId},
+            #{domainId},
+            #{userId},
+            #{createdBy},
+            NOW(),
+            #{updatedBy},
+            NOW()
+        )
+    </insert>
+
+    <update id="update" parameterType="com.iot.iotland.sensor.entity.Sensor">
+        UPDATE u_sensor
+        SET
+            sensor_code = #{sensorCode},
+            install_date = #{installDate},
+            status = #{status},
+            threshold_soil_ec_max = #{thresholdSoilEcMax},
+            threshold_soil_ec_min = #{thresholdSoilEcMin},
+            threshold_soil_moisture_max = #{thresholdSoilMoistureMax},
+            threshold_soil_moisture_min = #{thresholdSoilMoistureMin},
+            threshold_soil_temperature_max = #{thresholdSoilTemperatureMax},
+            threshold_soil_temperature_min = #{thresholdSoilTemperatureMin},
+            threshold_soil_ph_max = #{thresholdSoilPhMax},
+            threshold_soil_ph_min = #{thresholdSoilPhMin},
+            threshold_nito_max = #{thresholdNitoMax},
+            threshold_nito_min = #{thresholdNitoMin},
+            threshold_photpho_max = #{thresholdPhotphoMax},
+            threshold_photpho_min = #{thresholdPhotphoMin},
+            threshold_kali_max = #{thresholdKaliMax},
+            threshold_kali_min = #{thresholdKaliMin},
+            threshold_battery_level_max = #{thresholdBatteryLevelMax},
+            threshold_battery_level_min = #{thresholdBatteryLevelMin},
+            threshold_air_temperature_max = #{thresholdAirTemperatureMax},
+            threshold_air_temperature_min = #{thresholdAirTemperatureMin},
+            threshold_air_humidity_max = #{thresholdAirHumidityMax},
+            threshold_air_humidity_min = #{thresholdAirHumidityMin},
+            id_plot = #{landPlotId},
+            id_domain = #{domainId},
+            user_id = #{userId},
+            updated_by = #{updatedBy},
+            updated_day = NOW()
+        WHERE id_sensor = #{sensorId}
+    </update>
+
+    <delete id="delete" parameterType="int">
+        DELETE FROM u_sensor
+        WHERE id_sensor = #{sensorId}
+    </delete>
+
+    <!-- PAGINATION QUERIES -->
+    <select id="findAllPaged" resultMap="SensorResultMap">
+   SELECT
+        s.id_sensor,
+        s.sensor_code,
+        s.install_date,
+        s.status,
+        s.threshold_soil_ec_max,
+        s.threshold_soil_ec_min,
+        s.threshold_soil_moisture_max,
+        s.threshold_soil_moisture_min,
+        s.threshold_soil_temperature_max,
+        s.threshold_soil_temperature_min,
+        s.threshold_soil_ph_max,
+        s.threshold_soil_ph_min,
+        s.threshold_nito_max,
+        s.threshold_nito_min,
+        s.threshold_photpho_max,
+        s.threshold_photpho_min,
+        s.threshold_kali_max,
+        s.threshold_kali_min,
+        s.threshold_battery_level_max,
+        s.threshold_battery_level_min,
+        s.threshold_air_temperature_max,
+        s.threshold_air_temperature_min,
+        s.threshold_air_humidity_max,
+        s.threshold_air_humidity_min,
+        s.id_plot,
+        s.created_day,
+        s.updated_day,
+        s.created_by,
+        s.updated_by,
+        s.user_id,
+        s.id_domain
+
+    FROM u_sensor s
+    LEFT JOIN sys_user u ON s.user_id = u.user_id
+    LEFT JOIN u_land_plot lp ON s.id_plot = lp.id_plot
+    LEFT JOIN u_domain d ON s.id_domain = d.id_domain
+    <where>
+        <!-- SEARCH CONDITIONS -->
+        <if test="sensorId != null and sensorId != ''">
+            AND LOWER(s.id_sensor) LIKE CONCAT('%', LOWER(#{sensorId}), '%')
+        </if>
+        <if test="sensorCode != null and sensorCode != ''">
+            AND s.sensor_code LIKE CONCAT('%', #{sensorCode}, '%')
+        </if>
+        <if test="codeIotLandplot != null and codeIotLandplot != ''">
+            AND lp.code_iot_landplot LIKE CONCAT('%', #{codeIotLandplot}, '%')
+        </if>
+        <if test="codeIotDomain != null and codeIotDomain != ''">
+            AND d.code_iot_domain LIKE CONCAT('%', #{codeIotDomain}, '%')
+        </if>
+        <if test="codeIotUser != null and codeIotUser != ''">
+            AND u.code_iot_user LIKE CONCAT('%', #{codeIotUser}, '%')
+        </if>
+
+        <!-- USER SEARCH CONDITIONS -->
+        <if test="userPhone != null and userPhone != ''">
+            AND u.phone_number LIKE CONCAT('%', #{userPhone}, '%')
+        </if>
+        <if test="userName != null and userName != ''">
+            AND LOWER(u.ho_va_ten) LIKE CONCAT('%', LOWER(#{userName}), '%')
+        </if>
+
+        <!-- FILTER CONDITIONS -->
+        <if test="status != null">
+            AND s.status = #{status}
+        </if>
+    </where>
+
+    <!-- SORT BY INSTALLDATE -->
+    <choose>
+        <when test="sortOrder == 'oldest'">
+            ORDER BY s.install_date ASC
+        </when>
+        <otherwise>
+            ORDER BY s.install_date DESC
+        </otherwise>
+    </choose>
+
+    LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <!-- Tìm các sensor chưa có sensor_code -->
+    <select id="findWithoutCode" resultMap="SensorResultMap">
+        SELECT
+            id_sensor,
+            sensor_code,
+            install_date,
+            status,
+            threshold_soil_ec_max,
+            threshold_soil_ec_min,
+            threshold_soil_moisture_max,
+            threshold_soil_moisture_min,
+            threshold_soil_temperature_max,
+            threshold_soil_temperature_min,
+            threshold_soil_ph_max,
+            threshold_soil_ph_min,
+            threshold_nito_max,
+            threshold_nito_min,
+            threshold_photpho_max,
+            threshold_photpho_min,
+            threshold_kali_max,
+            threshold_kali_min,
+            threshold_battery_level_max,
+            threshold_battery_level_min,
+            threshold_air_temperature_max,
+            threshold_air_temperature_min,
+            threshold_air_humidity_max,
+            threshold_air_humidity_min,
+            id_plot,
+            id_domain,
+            user_id,
+            created_by,
+            created_day,
+            updated_by,
+            updated_day
+        FROM u_sensor
+        WHERE sensor_code IS NULL OR TRIM(sensor_code) = ''
+        ORDER BY id_sensor ASC
+    </select>
+
+    <!-- Cập nhật sensor_code -->
+    <update id="updateCode">
+        UPDATE u_sensor
+        SET sensor_code = #{sensorCode}
+        WHERE id_sensor = #{sensorId}
+    </update>
+
+    <!-- Cập nhật trạng thái tưới tiêu của sensor -->
+    <update id="updateStatus">
+        UPDATE u_sensor
+        SET 
+            status = #{status},
+            updated_by = #{updatedBy},
+            updated_day = NOW()
+        WHERE id_sensor = #{sensorId}
+    </update>
+
+<!-- đếm filter -->
+    <update id="updateThresholds" parameterType="com.iot.iotland.sensor.entity.Sensor">
+        UPDATE u_sensor
+        SET
+            threshold_soil_ec_max = #{thresholdSoilEcMax},
+            threshold_soil_ec_min = #{thresholdSoilEcMin},
+            threshold_soil_moisture_max = #{thresholdSoilMoistureMax},
+            threshold_soil_moisture_min = #{thresholdSoilMoistureMin},
+            threshold_soil_temperature_max = #{thresholdSoilTemperatureMax},
+            threshold_soil_temperature_min = #{thresholdSoilTemperatureMin},
+            threshold_soil_ph_max = #{thresholdSoilPhMax},
+            threshold_soil_ph_min = #{thresholdSoilPhMin},
+            threshold_nito_max = #{thresholdNitoMax},
+            threshold_nito_min = #{thresholdNitoMin},
+            threshold_photpho_max = #{thresholdPhotphoMax},
+            threshold_photpho_min = #{thresholdPhotphoMin},
+            threshold_kali_max = #{thresholdKaliMax},
+            threshold_kali_min = #{thresholdKaliMin},
+            threshold_battery_level_max = #{thresholdBatteryLevelMax},
+            threshold_battery_level_min = #{thresholdBatteryLevelMin},
+            threshold_air_temperature_max = #{thresholdAirTemperatureMax},
+            threshold_air_temperature_min = #{thresholdAirTemperatureMin},
+            threshold_air_humidity_max = #{thresholdAirHumidityMax},
+            threshold_air_humidity_min = #{thresholdAirHumidityMin},
+            updated_by = #{updatedBy},
+            updated_day = NOW()
+        WHERE id_sensor = #{sensorId}
+    </update>
+
+<select id="countWithFilter" resultType="int">
+    SELECT COUNT(*)
+    FROM u_sensor s
+    LEFT JOIN sys_user u ON s.user_id = u.user_id
+    LEFT JOIN u_land_plot lp ON s.id_plot = lp.id_plot
+    LEFT JOIN u_domain d ON s.id_domain = d.id_domain
+    <where>
+        <!-- SEARCH CONDITIONS -->
+        <if test="sensorId != null and sensorId != ''">
+            AND LOWER(s.id_sensor) LIKE CONCAT('%', LOWER(#{sensorId}), '%')
+        </if>
+        <if test="sensorCode != null and sensorCode != ''">
+            AND s.sensor_code LIKE CONCAT('%', #{sensorCode}, '%')
+        </if>
+        <if test="codeIotLandplot != null and codeIotLandplot != ''">
+            AND lp.code_iot_landplot LIKE CONCAT('%', #{codeIotLandplot}, '%')
+        </if>
+        <if test="codeIotDomain != null and codeIotDomain != ''">
+            AND d.code_iot_domain LIKE CONCAT('%', #{codeIotDomain}, '%')
+        </if>
+        <if test="codeIotUser != null and codeIotUser != ''">
+            AND u.code_iot_user LIKE CONCAT('%', #{codeIotUser}, '%')
+        </if>
+
+        <!-- USER SEARCH CONDITIONS -->
+        <if test="userPhone != null and userPhone != ''">
+            AND u.phone_number LIKE CONCAT('%', #{userPhone}, '%')
+        </if>
+        <if test="userName != null and userName != ''">
+            AND LOWER(u.ho_va_ten) LIKE CONCAT('%', LOWER(#{userName}), '%')
+        </if>
+
+        <!-- FILTER CONDITIONS -->
+        <if test="status != null">
+            AND s.status = #{status}
+        </if>
+    </where>
+</select>
+
+    <!-- COUNT QUERIES -->
+    <select id="count" resultType="int">
+        SELECT COUNT(*)
+        FROM u_sensor
+    </select>
+
+    <!-- REFERENCE FINDERS -->
+    <select id="findBySensorCode" parameterType="string" resultMap="SensorResultMap">
+        SELECT
+            id_sensor,
+            sensor_code,
+            install_date,
+            status,
+            threshold_soil_ec_max,
+            threshold_soil_ec_min,
+            threshold_soil_moisture_max,
+            threshold_soil_moisture_min,
+            threshold_soil_temperature_max,
+            threshold_soil_temperature_min,
+            threshold_soil_ph_max,
+            threshold_soil_ph_min,
+            threshold_nito_max,
+            threshold_nito_min,
+            threshold_photpho_max,
+            threshold_photpho_min,
+            threshold_kali_max,
+            threshold_kali_min,
+            threshold_battery_level_max,
+            threshold_battery_level_min,
+            threshold_air_temperature_max,
+            threshold_air_temperature_min,
+            threshold_air_humidity_max,
+            threshold_air_humidity_min,
+            id_plot,
+            id_domain,
+            user_id,
+            created_by,
+            created_day,
+            updated_by,
+            updated_day
+        FROM u_sensor
+        WHERE sensor_code = #{sensorCode}
+    </select>
+
+    <select id="findByLandPlotId" parameterType="int" resultMap="SensorResultMap">
+        SELECT
+            id_sensor,
+            sensor_code,
+            install_date,
+            status,
+            threshold_soil_ec_max,
+            threshold_soil_ec_min,
+            threshold_soil_moisture_max,
+            threshold_soil_moisture_min,
+            threshold_soil_temperature_max,
+            threshold_soil_temperature_min,
+            threshold_soil_ph_max,
+            threshold_soil_ph_min,
+            threshold_nito_max,
+            threshold_nito_min,
+            threshold_photpho_max,
+            threshold_photpho_min,
+            threshold_kali_max,
+            threshold_kali_min,
+            threshold_battery_level_max,
+            threshold_battery_level_min,
+            threshold_air_temperature_max,
+            threshold_air_temperature_min,
+            threshold_air_humidity_max,
+            threshold_air_humidity_min,
+            id_plot,
+            id_domain,
+            user_id,
+            created_by,
+            created_day,
+            updated_by,
+            updated_day
+        FROM u_sensor
+        WHERE id_plot = #{landPlotId}
+        ORDER BY install_date DESC
+    </select>
+
+    <select id="findByDomainId" parameterType="int" resultMap="SensorResultMap">
+        SELECT
+            id_sensor,
+            sensor_code,
+            install_date,
+            status,
+            threshold_soil_ec_max,
+            threshold_soil_ec_min,
+            threshold_soil_moisture_max,
+            threshold_soil_moisture_min,
+            threshold_soil_temperature_max,
+            threshold_soil_temperature_min,
+            threshold_soil_ph_max,
+            threshold_soil_ph_min,
+            threshold_nito_max,
+            threshold_nito_min,
+            threshold_photpho_max,
+            threshold_photpho_min,
+            threshold_kali_max,
+            threshold_kali_min,
+            threshold_battery_level_max,
+            threshold_battery_level_min,
+            threshold_air_temperature_max,
+            threshold_air_temperature_min,
+            threshold_air_humidity_max,
+            threshold_air_humidity_min,
+            id_plot,
+            id_domain,
+            user_id,
+            created_by,
+            created_day,
+            updated_by,
+            updated_day
+        FROM u_sensor
+        WHERE id_domain = #{domainId}
+        ORDER BY install_date DESC
+    </select>
+
+    <select id="findByUserId" parameterType="int" resultMap="SensorResultMap">
+        SELECT
+            id_sensor,
+            sensor_code,
+            install_date,
+            status,
+            threshold_soil_ec_max,
+            threshold_soil_ec_min,
+            threshold_soil_moisture_max,
+            threshold_soil_moisture_min,
+            threshold_soil_temperature_max,
+            threshold_soil_temperature_min,
+            threshold_soil_ph_max,
+            threshold_soil_ph_min,
+            threshold_nito_max,
+            threshold_nito_min,
+            threshold_photpho_max,
+            threshold_photpho_min,
+            threshold_kali_max,
+            threshold_kali_min,
+            threshold_battery_level_max,
+            threshold_battery_level_min,
+            threshold_air_temperature_max,
+            threshold_air_temperature_min,
+            threshold_air_humidity_max,
+            threshold_air_humidity_min,
+            id_plot,
+            id_domain,
+            user_id,
+            created_by,
+            created_day,
+            updated_by,
+            updated_day
+        FROM u_sensor
+        WHERE user_id = #{userId}
+        ORDER BY install_date DESC
+    </select>
+
+    <select id="findByStatus" parameterType="boolean" resultMap="SensorResultMap">
+        SELECT
+            id_sensor,
+            sensor_code,
+            install_date,
+            status,
+            threshold_soil_ec_max,
+            threshold_soil_ec_min,
+            threshold_soil_moisture_max,
+            threshold_soil_moisture_min,
+            threshold_soil_temperature_max,
+            threshold_soil_temperature_min,
+            threshold_soil_ph_max,
+            threshold_soil_ph_min,
+            threshold_nito_max,
+            threshold_nito_min,
+            threshold_photpho_max,
+            threshold_photpho_min,
+            threshold_kali_max,
+            threshold_kali_min,
+            threshold_battery_level_max,
+            threshold_battery_level_min,
+            threshold_air_temperature_max,
+            threshold_air_temperature_min,
+            threshold_air_humidity_max,
+            threshold_air_humidity_min,
+            id_plot,
+            id_domain,
+            user_id,
+            created_by,
+            created_day,
+            updated_by,
+            updated_day
+        FROM u_sensor
+        WHERE status = #{status}
+        ORDER BY install_date DESC
+    </select>
+
+    <select id="findUnassigned" resultMap="SensorResultMap">
+        SELECT
+            id_sensor,
+            sensor_code,
+            install_date,
+            status,
+            threshold_soil_ec_max,
+            threshold_soil_ec_min,
+            threshold_soil_moisture_max,
+            threshold_soil_moisture_min,
+            threshold_soil_temperature_max,
+            threshold_soil_temperature_min,
+            threshold_soil_ph_max,
+            threshold_soil_ph_min,
+            threshold_nito_max,
+            threshold_nito_min,
+            threshold_photpho_max,
+            threshold_photpho_min,
+            threshold_kali_max,
+            threshold_kali_min,
+            threshold_battery_level_max,
+            threshold_battery_level_min,
+            threshold_air_temperature_max,
+            threshold_air_temperature_min,
+            threshold_air_humidity_max,
+            threshold_air_humidity_min,
+            id_plot,
+            id_domain,
+            user_id,
+            created_by,
+            created_day,
+            updated_by,
+            updated_day
+        FROM u_sensor
+        WHERE id_plot IS NULL OR id_plot = 0
+        ORDER BY install_date DESC
+    </select>
+
+    <!-- ESSENTIAL VALIDATION QUERIES -->
+    <select id="existsBySensorCode" parameterType="string" resultType="boolean">
+        SELECT COUNT(1) > 0
+        FROM u_sensor
+        WHERE sensor_code = #{sensorCode}
+    </select>
+
+    <select id="existsBySensorCodeAndNotId" resultType="boolean">
+        SELECT COUNT(1) > 0
+        FROM u_sensor
+        WHERE sensor_code = #{sensorCode} AND id_sensor != #{sensorId}
+    </select>
+
+    <!-- COUNT BY REFERENCE QUERIES -->
+    <select id="countByLandPlotId" parameterType="int" resultType="int">
+        SELECT COUNT(*)
+        FROM u_sensor
+        WHERE id_plot = #{landPlotId}
+    </select>
+
+    <select id="countByDomainId" parameterType="int" resultType="int">
+        SELECT COUNT(*)
+        FROM u_sensor
+        WHERE id_domain = #{domainId}
+    </select>
+
+    <select id="countByUserId" parameterType="int" resultType="int">
+        SELECT COUNT(*)
+        FROM u_sensor
+        WHERE user_id = #{userId}
+    </select>
+
+    <select id="countByStatus" parameterType="boolean" resultType="int">
+        SELECT COUNT(*)
+        FROM u_sensor
+        WHERE status = #{status}
+    </select>
+
+    <select id="existsLandPlotById" parameterType="int" resultType="boolean">
+        SELECT COUNT(1) > 0
+        FROM u_land_plot
+        WHERE land_plot_id = #{landPlotId}
+    </select>
+
+    <select id="existsDomainById" parameterType="int" resultType="boolean">
+        SELECT COUNT(1) > 0
+        FROM u_domain
+        WHERE id_domain = #{domainId}
+    </select>
+
+    <select id="existsUserById" parameterType="int" resultType="boolean">
+        SELECT COUNT(1) > 0
+        FROM sys_user
+        WHERE user_id = #{userId}
+    </select>
+
+    <select id="existsById" parameterType="int" resultType="boolean">
+        SELECT COUNT(1) > 0
+        FROM u_sensor
+        WHERE id_sensor = #{sensorId}
+    </select>
+
+    <select id="findAllPagedDto" resultType="com.iot.iotland.sensor.dto.response.SensorDtoResponse">
+        SELECT
+            s.id_sensor AS sensorId,
+            s.sensor_code AS sensorCode,
+            s.install_date AS installDate,
+            s.status AS status,
+            s.threshold_soil_ec_max AS thresholdSoilEcMax,
+            s.threshold_soil_ec_min AS thresholdSoilEcMin,
+            s.threshold_soil_moisture_max AS thresholdSoilMoistureMax,
+            s.threshold_soil_moisture_min AS thresholdSoilMoistureMin,
+            s.threshold_soil_temperature_max AS thresholdSoilTemperatureMax,
+            s.threshold_soil_temperature_min AS thresholdSoilTemperatureMin,
+            s.threshold_soil_ph_max AS thresholdSoilPhMax,
+            s.threshold_soil_ph_min AS thresholdSoilPhMin,
+            s.threshold_nito_max AS thresholdNitoMax,
+            s.threshold_nito_min AS thresholdNitoMin,
+            s.threshold_photpho_max AS thresholdPhotphoMax,
+            s.threshold_photpho_min AS thresholdPhotphoMin,
+            s.threshold_kali_max AS thresholdKaliMax,
+            s.threshold_kali_min AS thresholdKaliMin,
+            s.threshold_battery_level_max AS thresholdBatteryLevelMax,
+            s.threshold_battery_level_min AS thresholdBatteryLevelMin,
+            s.threshold_air_temperature_max AS thresholdAirTemperatureMax,
+            s.threshold_air_temperature_min AS thresholdAirTemperatureMin,
+            s.threshold_air_humidity_max AS thresholdAirHumidityMax,
+            s.threshold_air_humidity_min AS thresholdAirHumidityMin,
+            s.id_plot AS landPlotId,
+            s.id_domain AS domainId,
+            s.user_id AS userId,
+            s.created_day AS createdAt,
+            s.created_by AS createdBy,
+            s.updated_day AS updatedAt,
+            s.updated_by AS updatedBy,
+            lp.code_iot_landplot AS codeIotLandplot,
+            d.code_iot_domain AS codeIotDomain,
+            u.code_iot_user AS codeIotUser
+        FROM u_sensor s
+        LEFT JOIN sys_user u ON s.user_id = u.user_id
+        LEFT JOIN u_land_plot lp ON s.id_plot = lp.id_plot
+        LEFT JOIN u_domain d ON s.id_domain = d.id_domain
+        <where>
+            <if test="sensorId != null">
+                AND s.id_sensor = #{sensorId}
+            </if>
+            <if test="sensorCode != null and sensorCode != ''">
+                AND s.sensor_code LIKE CONCAT('%', #{sensorCode}, '%')
+            </if>
+            <if test="codeIotLandplot != null and codeIotLandplot != ''">
+                AND lp.code_iot_landplot LIKE CONCAT('%', #{codeIotLandplot}, '%')
+            </if>
+            <if test="codeIotDomain != null and codeIotDomain != ''">
+                AND d.code_iot_domain LIKE CONCAT('%', #{codeIotDomain}, '%')
+            </if>
+            <if test="codeIotUser != null and codeIotUser != ''">
+                AND u.code_iot_user LIKE CONCAT('%', #{codeIotUser}, '%')
+            </if>
+            <if test="userPhone != null and userPhone != ''">
+                AND u.phone_number LIKE CONCAT('%', #{userPhone}, '%')
+            </if>
+            <if test="userName != null and userName != ''">
+                AND LOWER(u.ho_va_ten) LIKE CONCAT('%', LOWER(#{userName}), '%')
+            </if>
+            <if test="status != null">
+                AND s.status = #{status}
+            </if>
+        </where>
+        <choose>
+            <when test="sortOrder == 'oldest'">
+                ORDER BY s.install_date ASC
+            </when>
+            <otherwise>
+                ORDER BY s.install_date DESC
+            </otherwise>
+        </choose>
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+</mapper>

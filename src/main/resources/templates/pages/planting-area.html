@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html
+        xmlns:th="http://www.thymeleaf.org"
+        xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+        layout:decorate="~{layout/main-layout}"
+>
+<head>
+    <title layout:title-content="Bản đồ vùng tròng">Bản đồ vùng tròng</title>
+</head>
+<body>
+<section layout:fragment="content">
+    <div class="mt-4">
+        <iframe
+                src="https://polyhcm.com/"
+                class="external-web"
+                title="Poly HCM"
+                style="width: 100%; height: 85vh; border: none"
+        ></iframe>
+    </div>
+</section>
+
+<section layout:fragment="scripts"></section>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.iot.iotland.dashboard.mapper.DashboardMapper">
+
+    <!-- Tổng quan -->
+    <select id="getSummary" resultType="com.iot.iotland.dashboard.dto.DashboardDTO">
+        SELECT  (SELECT COUNT(*) FROM sys_user WHERE CAST(user_id AS CHAR) LIKE #{filter})                  AS totalUsers,
+                (SELECT COUNT(*) FROM u_domain WHERE CAST(user_id AS CHAR) LIKE #{filter})                  AS totalDomains,
+                (SELECT COUNT(*) FROM u_land_plot WHERE CAST(user_id AS CHAR) LIKE #{filter})               AS totalPlots,
+                (SELECT COUNT(*) FROM u_sensor WHERE CAST(user_id AS CHAR) LIKE #{filter})                  AS totalSensors,
+                (SELECT COUNT(*) FROM u_sensor WHERE status = 1 AND CAST(user_id AS CHAR) LIKE #{filter}) AS activeSensors,
+                (SELECT COUNT(*) FROM u_sensor WHERE status = 0 AND CAST(user_id AS CHAR) LIKE #{filter}) AS inactiveSensors,
+                ROUND(AVG(soil_moisture), 2)                     AS avgSoilMoisture,
+                ROUND(AVG(soil_temperature), 2)                  AS avgSoilTemperature,
+                ROUND(AVG(soil_ph), 2)                           AS avgSoilPH
+        FROM u_sensor_status_history h
+        JOIN u_domain d ON d.id_domain = h.id_domain
+        WHERE CAST(d.user_id AS CHAR) LIKE #{filter}
+    </select>
+
+    <!-- User theo role -->
+    <select id="getUserByRole" resultType="map">
+        SELECT r.role_name AS role, COUNT(u.user_id) AS count
+        FROM sys_user u
+                 JOIN sys_role r ON u.role_id = r.role_id
+        GROUP BY r.role_name
+    </select>
+
+    <!-- User theo status -->
+    <select id="getUserStatus" resultType="map">
+        SELECT SUM(CASE WHEN is_active = 1 THEN 1 ELSE 0 END)  AS active,
+               SUM(CASE WHEN is_active = 0 THEN 1 ELSE 0 END)  AS inactive,
+               SUM(CASE WHEN is_deleted = 1 THEN 1 ELSE 0 END) AS deleted
+        FROM sys_user
+    </select>
+
+    <!-- User mới theo tháng (6 tháng gần nhất) -->
+    <select id="getUserMonthly" resultType="map">
+        SELECT DATE_FORMAT(created_day, '%Y-%m') AS month, COUNT(*) AS count
+        FROM sys_user
+        WHERE created_day >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)
+        GROUP BY DATE_FORMAT(created_day, '%Y-%m')
+        ORDER BY month ASC
+    </select>
+
+    <!-- Domain theo user -->
+    <select id="getDomainByUser" resultType="map">
+        SELECT u.username, u.ho_va_ten AS fullName, COUNT(d.id_domain) AS domainCount
+        FROM u_domain d
+                 JOIN sys_user u ON d.user_id = u.user_id
+        GROUP BY u.username, u.ho_va_ten
+        ORDER BY domainCount DESC LIMIT 10
+    </select>
+
+    <!-- Domain mới theo tháng (6 tháng gần nhất) -->
+    <select id="getDomainMonthly" resultType="map">
+        SELECT DATE_FORMAT(created_day, '%Y-%m') AS month, COUNT(*) AS count
+        FROM u_domain
+        WHERE created_day >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)
+        GROUP BY DATE_FORMAT(created_day, '%Y-%m')
+        ORDER BY month ASC
+    </select>
+
+    <!-- Sensor status -->
+    <select id="getSensorStatus" resultType="map">
+        SELECT COALESCE(SUM(CASE
+                               WHEN s.status = 1 AND COALESCE(gs.is_online, 1) = 1 THEN 1
+                               ELSE 0
+                            END), 0) AS online,
+               COALESCE(SUM(CASE
+                               WHEN s.status = 0 OR gs.is_online = 0 THEN 1
+                               ELSE 0
+                            END), 0) AS offline
+        FROM u_sensor s
+        LEFT JOIN u_domain d ON d.id_domain = s.id_domain
+        LEFT JOIN sys_user u ON u.user_id = s.user_id
+        LEFT JOIN mqtt_gateway_status gs
+               ON gs.device_code = d.code_iot_domain
+              AND gs.account_code = u.code_iot_user
+        WHERE CAST(s.user_id AS CHAR) LIKE #{filter}
+    </select>
+
+    <!-- Sensor mới theo tháng (6 tháng gần nhất) -->
+    <select id="getSensorMonthly" resultType="map">
+        SELECT DATE_FORMAT(install_date, '%Y-%m') AS month, COUNT(*) AS count
+        FROM u_sensor
+        WHERE install_date >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)
+        GROUP BY DATE_FORMAT(install_date, '%Y-%m')
+        ORDER BY month ASC
+    </select>
+
+    <!-- Sensor theo domain -->
+    <select id="getSensorByDomain" resultType="map">
+        SELECT d.name AS domainName, COUNT(s.id_sensor) AS sensorCount
+        FROM u_sensor s
+                 JOIN u_domain d ON s.id_domain = d.id_domain
+        GROUP BY d.name
+        ORDER BY sensorCount DESC LIMIT 10
+    </select>
+
+    <!-- Soil Type -->
+    <select id="getSoilType" resultType="map">
+        SELECT soil_type AS soilType, SUM(area) AS area, COUNT(*) AS plotCount
+        FROM u_land_plot
+        WHERE soil_type IS NOT NULL
+        GROUP BY soil_type
+    </select>
+
+    <!-- Battery distribution -->
+    <select id="getBatteryDistribution" resultType="map">
+        SELECT
+            SUM(CASE WHEN battery_level &lt; 20 THEN 1 ELSE 0 END) AS critical,
+            SUM(CASE WHEN battery_level BETWEEN 20 AND 50 THEN 1 ELSE 0 END) AS low,
+            SUM(CASE WHEN battery_level BETWEEN 51 AND 80 THEN 1 ELSE 0 END) AS medium,
+            SUM(CASE WHEN battery_level &gt; 80 THEN 1 ELSE 0 END) AS good
+        FROM (
+            SELECT id_sensor, battery_level
+            FROM u_sensor_status_history h
+            JOIN u_domain d ON d.id_domain = h.id_domain
+            WHERE (id_sensor, recorded_at) IN (
+                SELECT id_sensor, MAX(recorded_at)
+                FROM u_sensor_status_history
+                GROUP BY id_sensor
+            ) AND CAST(d.user_id AS CHAR) LIKE #{filter}
+        ) AS latest_battery
+    </select>
+
+    <!-- Soil quality distribution -->
+    <select id="getSoilQualityDistribution" resultType="map">
+        SELECT quality, COUNT(*) AS count
+        FROM (
+                 SELECT id_sensor, quality
+                 FROM u_sensor_status_history h
+                 JOIN u_domain d ON d.id_domain = h.id_domain
+                 WHERE (id_sensor, recorded_at) IN (
+                     SELECT id_sensor, MAX(recorded_at)
+                     FROM u_sensor_status_history
+                     GROUP BY id_sensor
+                 ) AND CAST(d.user_id AS CHAR) LIKE #{filter}
+             ) AS latest_quality
+        WHERE quality IS NOT NULL
+        GROUP BY quality
+    </select>
+
+    <!-- Pump statistics -->
+    <select id="getPumpStatistics" resultType="map">
+        SELECT
+            COUNT(p.id_pump) AS total,
+            COALESCE(SUM(CASE WHEN p.is_active = 1 THEN 1 ELSE 0 END), 0) AS active,
+            COALESCE(SUM(CASE WHEN p.is_active = 0 THEN 1 ELSE 0 END), 0) AS inactive,
+            COALESCE(SUM(CASE WHEN p.pump_mode = 1 THEN 1 ELSE 0 END), 0) AS automatic,
+            COALESCE(SUM(CASE WHEN p.pump_mode = 0 THEN 1 ELSE 0 END), 0) AS manual
+        FROM u_pump_v2 p
+        LEFT JOIN u_domain d ON d.code_iot_domain = p.id_domain
+        WHERE CAST(d.user_id AS CHAR) LIKE #{filter}
+    </select>
+    <!-- Recent sensor readings -->
+    <select id="getRecentReadings" resultType="map">
+        SELECT
+            s.sensor_code AS sensorCode,
+            p.name AS plotName,
+            d.name AS domainName,
+            h.recorded_at AS recordedAt,
+            h.quality,
+            h.soil_moisture AS soilMoisture,
+            h.soil_temperature AS soilTemperature,
+            h.soil_ph AS soilPH,
+            h.battery_level AS batteryLevel
+        FROM u_sensor_status_history h
+                 JOIN u_sensor s ON h.id_sensor = s.id_sensor
+                 JOIN u_land_plot p ON h.id_plot = p.id_plot
+                 JOIN u_domain d ON h.id_domain = d.id_domain
+        ORDER BY h.recorded_at DESC
+            LIMIT 10
+    </select>
+
+    <!-- Top domains by area -->
+    <select id="getTopDomainsByArea" resultType="map">
+<!--        SELECT
+            d.name AS domainName,
+            SUM(p.area) AS totalArea,
+            COUNT(p.id_plot) AS plotCount,
+            COUNT(s.id_sensor) AS sensorCount
+        FROM u_domain d
+                 LEFT JOIN u_land_plot p ON d.id_domain = p.id_domain
+                 LEFT JOIN u_sensor s ON d.id_domain = s.id_domain
+                 WHERE CAST(d.user_id AS CHAR) LIKE #{filter}
+        GROUP BY d.id_domain, d.name
+        ORDER BY totalArea DESC
+            LIMIT 10-->
+        SELECT
+            d.name AS domainName,
+            SUM(d.plot_area) AS totalArea,
+            COUNT(s.id_sensor) AS sensorCount
+        FROM u_domain d
+            LEFT JOIN u_sensor s ON d.id_domain = s.id_domain
+            WHERE CAST(d.user_id AS CHAR) LIKE #{filter}
+        GROUP BY d.id_domain, d.name
+        ORDER BY totalArea DESC
+            LIMIT 10
+    </select>
+
+    <!-- Sensors need maintenance (low battery or inactive) -->
+    <select id="getMaintenanceNeeded" resultType="map">
+        SELECT
+            (SELECT COUNT(*) FROM (
+                SELECT id_sensor
+                FROM u_sensor_status_history
+                WHERE (id_sensor, recorded_at) IN (
+                    SELECT id_sensor, MAX(recorded_at)
+                    FROM u_sensor_status_history
+                    GROUP BY id_sensor
+                )
+                AND battery_level &lt; 20
+            ) AS low_battery) AS lowBattery,
+            (SELECT COUNT(*) FROM u_sensor WHERE status = 0) AS inactive
+    </select>
+
+    <!-- Average soil metrics by soil type -->
+    <select id="getAvgMetricsBySoilType" resultType="map">
+        SELECT
+            p.soil_type AS soilType,
+            ROUND(AVG(h.soil_ph), 2) AS avgPH,
+            ROUND(AVG(h.soil_moisture), 2) AS avgMoisture,
+            ROUND(AVG(h.soil_ec), 2) AS avgEC,
+            ROUND(AVG(h.soil_temperature), 2) AS avgTemperature,
+            COUNT(DISTINCT p.id_plot) AS plotCount
+        FROM u_sensor_status_history h
+                 JOIN u_land_plot p ON h.id_plot = p.id_plot
+        WHERE p.soil_type IS NOT NULL
+          AND h.recorded_at >= DATE_SUB(NOW(), INTERVAL 1 MONTH)
+        GROUP BY p.soil_type
+    </select>
+
+    <!-- Top users by sensor count -->
+    <select id="getTopUsersBySensors" resultType="map">
+        SELECT
+            u.username,
+            u.ho_va_ten AS fullName,
+            COUNT(DISTINCT d.id_domain) AS domainCount,
+            COUNT(s.id_sensor) AS sensorCount
+        FROM sys_user u
+                 LEFT JOIN u_domain d ON u.user_id = d.user_id
+                 LEFT JOIN u_sensor s ON u.user_id = s.user_id
+        WHERE u.is_deleted = 0
+        GROUP BY u.user_id, u.username, u.ho_va_ten
+        ORDER BY sensorCount DESC
+            LIMIT 10
+    </select>
+
+</mapper>

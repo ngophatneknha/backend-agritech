@@ -1,0 +1,597 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.iot.iotland.sensor.mapper.SensorWithDetailsMapper">
+
+    <!-- ResultMap ánh xạ đầy đủ -->
+    <resultMap id="SensorWithDetailsResultMap" type="com.iot.iotland.sensor.dto.response.SensorWithDetailsDtoResponse">
+
+        <!-- Sensor -->
+        <association property="sensor" javaType="com.iot.iotland.sensor.dto.response.SensorDtoResponse">
+            <id property="sensorId" column="s_id"/>
+            <result property="sensorCode" column="s_code"/>
+            <result property="installDate" column="s_install_date"/>
+            <result property="status" column="s_status"/>
+            <result property="thresholdSoilEcMax" column="s_threshold_soil_ec_max"/>
+            <result property="thresholdSoilEcMin" column="s_threshold_soil_ec_min"/>
+            <result property="thresholdSoilMoistureMax" column="s_threshold_soil_moisture_max"/>
+            <result property="thresholdSoilMoistureMin" column="s_threshold_soil_moisture_min"/>
+            <result property="thresholdSoilTemperatureMax" column="s_threshold_soil_temperature_max"/>
+            <result property="thresholdSoilTemperatureMin" column="s_threshold_soil_temperature_min"/>
+            <result property="thresholdSoilPhMax" column="s_threshold_soil_ph_max"/>
+            <result property="thresholdSoilPhMin" column="s_threshold_soil_ph_min"/>
+            <result property="thresholdNitoMax" column="s_threshold_nito_max"/>
+            <result property="thresholdNitoMin" column="s_threshold_nito_min"/>
+            <result property="thresholdPhotphoMax" column="s_threshold_photpho_max"/>
+            <result property="thresholdPhotphoMin" column="s_threshold_photpho_min"/>
+            <result property="thresholdKaliMax" column="s_threshold_kali_max"/>
+            <result property="thresholdKaliMin" column="s_threshold_kali_min"/>
+            <result property="thresholdBatteryLevelMax" column="s_threshold_battery_level_max"/>
+            <result property="thresholdBatteryLevelMin" column="s_threshold_battery_level_min"/>
+            <result property="thresholdAirTemperatureMax" column="s_threshold_air_temperature_max"/>
+            <result property="thresholdAirTemperatureMin" column="s_threshold_air_temperature_min"/>
+            <result property="thresholdAirHumidityMax" column="s_threshold_air_humidity_max"/>
+            <result property="thresholdAirHumidityMin" column="s_threshold_air_humidity_min"/>
+            <result property="landPlotId" column="s_landplot_id"/>
+            <result property="domainId" column="s_domain_id"/>
+            <result property="userId" column="s_user_id"/>
+            <result property="createdBy" column="s_created_by"/>
+            <result property="createdAt" column="s_created_at"/>
+            <result property="updatedBy" column="s_updated_by"/>
+            <result property="updatedAt" column="s_updated_at"/>
+
+            <!-- codeIoT -->
+            <result property="codeIotLandplot" column="lp_code"/>
+            <result property="codeIotDomain" column="d_code"/>
+            <result property="codeIotUser" column="u_code"/>
+        </association>
+
+        <!-- LandPlot -->
+        <association property="landPlot" javaType="com.iot.iotland.landplot.dto.response.LandPlotResponseDto">
+            <id property="landPlotId" column="lp_id"/>
+            <result property="codeIotLandplot" column="lp_code"/>
+            <result property="name" column="lp_name"/>
+            <result property="area" column="lp_area"/>
+            <result property="soilType" column="lp_soil_type"/>
+            <result property="longitude" column="lp_longitude"/>
+            <result property="latitude" column="lp_latitude"/>
+            <result property="domainId" column="lp_domain_id"/>
+            <result property="userId" column="lp_user_id"/>
+            <result property="createdAt" column="lp_created_at"/>
+            <result property="createdBy" column="lp_created_by"/>
+            <result property="updatedAt" column="lp_updated_at"/>
+            <result property="updatedBy" column="lp_updated_by"/>
+
+            <!-- join thêm domain + user -->
+            <result property="codeIotDomain" column="d_code"/>
+            <result property="codeIotUser" column="u_code"/>
+            <result property="userName" column="u_fullname"/>
+            <result property="phoneNumber" column="u_phone"/>
+        </association>
+
+        <!-- Domain -->
+        <association property="domain" javaType="com.iot.iotland.domain.dto.response.DomainDtoResponse">
+            <id property="domainId" column="d_id"/>
+            <result property="name" column="d_name"/>
+            <result property="description" column="d_description"/>
+            <result property="codeIotDomain" column="d_code"/>
+            <result property="userId" column="d_user_id"/>
+            <result property="createdAt" column="d_created_at"/>
+            <result property="createdBy" column="d_created_by"/>
+            <result property="updatedAt" column="d_updated_at"/>
+            <result property="updatedBy" column="d_updated_by"/>
+        </association>
+
+        <!-- User -->
+        <association property="user" javaType="com.iot.iotland.user.dto.response.UserResponseDto">
+            <id property="userId" column="u_id"/>
+            <result property="codeIotUser" column="u_code"/>
+            <result property="username" column="u_username"/>
+            <result property="hoVaTen" column="u_fullname"/>
+            <result property="email" column="u_email"/>
+            <result property="phoneNumber" column="u_phone"/>
+            <result property="createdAt" column="u_created_at"/>
+            <result property="createdBy" column="u_created_by"/>
+            <result property="updatedAt" column="u_updated_at"/>
+            <result property="updatedBy" column="u_updated_by"/>
+        </association>
+    </resultMap>
+
+    <!-- Danh sách Sensor + chi tiết (paged + filter) -->
+    <select id="findAllPagedWithDetails" resultMap="SensorWithDetailsResultMap">
+        SELECT
+        -- Sensor
+        s.id_sensor AS s_id,
+        s.sensor_code AS s_code,
+        s.install_date AS s_install_date,
+        s.status AS s_status,
+        s.threshold_soil_ec_max AS s_threshold_soil_ec_max,
+        s.threshold_soil_ec_min AS s_threshold_soil_ec_min,
+        s.threshold_soil_moisture_max AS s_threshold_soil_moisture_max,
+        s.threshold_soil_moisture_min AS s_threshold_soil_moisture_min,
+        s.threshold_soil_temperature_max AS s_threshold_soil_temperature_max,
+        s.threshold_soil_temperature_min AS s_threshold_soil_temperature_min,
+        s.threshold_soil_ph_max AS s_threshold_soil_ph_max,
+        s.threshold_soil_ph_min AS s_threshold_soil_ph_min,
+        s.threshold_nito_max AS s_threshold_nito_max,
+        s.threshold_nito_min AS s_threshold_nito_min,
+        s.threshold_photpho_max AS s_threshold_photpho_max,
+        s.threshold_photpho_min AS s_threshold_photpho_min,
+        s.threshold_kali_max AS s_threshold_kali_max,
+        s.threshold_kali_min AS s_threshold_kali_min,
+        s.threshold_battery_level_max AS s_threshold_battery_level_max,
+        s.threshold_battery_level_min AS s_threshold_battery_level_min,
+        s.threshold_air_temperature_max AS s_threshold_air_temperature_max,
+        s.threshold_air_temperature_min AS s_threshold_air_temperature_min,
+        s.threshold_air_humidity_max AS s_threshold_air_humidity_max,
+        s.threshold_air_humidity_min AS s_threshold_air_humidity_min,
+        s.id_plot AS s_landplot_id,
+        s.id_domain AS s_domain_id,
+        s.user_id AS s_user_id,
+        s.created_by AS s_created_by,
+        s.created_day AS s_created_at,
+        s.updated_by AS s_updated_by,
+        s.updated_day AS s_updated_at,
+
+        -- LandPlot
+        lp.id_plot AS lp_id,
+        lp.code_iot_landplot AS lp_code,
+        lp.name AS lp_name,
+        lp.area AS lp_area,
+        lp.soil_type AS lp_soil_type,
+        lp.longitude AS lp_longitude,
+        lp.latitude AS lp_latitude,
+        lp.id_domain AS lp_domain_id,
+        lp.user_id AS lp_user_id,
+        lp.created_day AS lp_created_at,
+        lp.created_by AS lp_created_by,
+        lp.updated_day AS lp_updated_at,
+        lp.updated_by AS lp_updated_by,
+
+        -- Domain
+        d.id_domain AS d_id,
+        d.name AS d_name,
+        d.description AS d_description,
+        d.code_iot_domain AS d_code,
+        d.user_id AS d_user_id,
+        d.created_day AS d_created_at,
+        d.created_by AS d_created_by,
+        d.updated_day AS d_updated_at,
+        d.updated_by AS d_updated_by,
+
+        -- User
+        u.user_id AS u_id,
+        u.code_iot_user AS u_code,
+        u.username AS u_username,
+        u.ho_va_ten AS u_fullname,
+        u.email AS u_email,
+        u.phone_number AS u_phone,
+        u.created_day AS u_created_at,
+        u.created_by AS u_created_by,
+        u.updated_day AS u_updated_at,
+        u.updated_by AS u_updated_by
+
+        FROM u_sensor s
+        LEFT JOIN u_land_plot lp ON s.id_plot = lp.id_plot
+        LEFT JOIN u_domain d ON s.id_domain = d.id_domain
+        LEFT JOIN sys_user u ON s.user_id = u.user_id
+
+        <where>
+            <if test="sensorId != null">AND s.id_sensor = #{sensorId}</if>
+            <if test="sensorCode != null and sensorCode != ''">
+                AND s.sensor_code LIKE CONCAT('%', #{sensorCode}, '%')
+            </if>
+            <if test="codeIotLandplot != null and codeIotLandplot != ''">
+                AND lp.code_iot_landplot LIKE CONCAT('%', #{codeIotLandplot}, '%')
+            </if>
+            <if test="codeIotDomain != null and codeIotDomain != ''">
+                AND d.code_iot_domain LIKE CONCAT('%', #{codeIotDomain}, '%')
+            </if>
+            <if test="codeIotUser != null and codeIotUser != ''">
+                AND u.code_iot_user LIKE CONCAT('%', #{codeIotUser}, '%')
+            </if>
+            <if test="userPhone != null and userPhone != ''">
+                AND u.phone_number LIKE CONCAT('%', #{userPhone}, '%')
+            </if>
+            <if test="userName != null and userName != ''">
+                AND LOWER(u.ho_va_ten) LIKE CONCAT('%', LOWER(#{userName}), '%')
+            </if>
+            <if test="status != null">
+                AND s.status = #{status}
+            </if>
+        </where>
+
+        <choose>
+            <when test="sortOrder == 'oldest'">
+                ORDER BY s.install_date ASC
+            </when>
+            <otherwise>
+                ORDER BY s.install_date DESC
+            </otherwise>
+        </choose>
+
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <!-- Chi tiết sensor -->
+    <select id="findByIdWithDetails" resultMap="SensorWithDetailsResultMap">
+        SELECT s.id_sensor          AS s_id,
+               s.sensor_code        AS s_code,
+               s.install_date       AS s_install_date,
+               s.status             AS s_status,
+               s.threshold_soil_ec_max AS s_threshold_soil_ec_max,
+               s.threshold_soil_ec_min AS s_threshold_soil_ec_min,
+               s.threshold_soil_moisture_max AS s_threshold_soil_moisture_max,
+               s.threshold_soil_moisture_min AS s_threshold_soil_moisture_min,
+               s.threshold_soil_temperature_max AS s_threshold_soil_temperature_max,
+               s.threshold_soil_temperature_min AS s_threshold_soil_temperature_min,
+               s.threshold_soil_ph_max AS s_threshold_soil_ph_max,
+               s.threshold_soil_ph_min AS s_threshold_soil_ph_min,
+               s.threshold_nito_max AS s_threshold_nito_max,
+               s.threshold_nito_min AS s_threshold_nito_min,
+               s.threshold_photpho_max AS s_threshold_photpho_max,
+               s.threshold_photpho_min AS s_threshold_photpho_min,
+               s.threshold_kali_max AS s_threshold_kali_max,
+               s.threshold_kali_min AS s_threshold_kali_min,
+               s.threshold_battery_level_max AS s_threshold_battery_level_max,
+               s.threshold_battery_level_min AS s_threshold_battery_level_min,
+               s.threshold_air_temperature_max AS s_threshold_air_temperature_max,
+               s.threshold_air_temperature_min AS s_threshold_air_temperature_min,
+               s.threshold_air_humidity_max AS s_threshold_air_humidity_max,
+               s.threshold_air_humidity_min AS s_threshold_air_humidity_min,
+               s.id_plot            AS s_landplot_id,
+               s.id_domain          AS s_domain_id,
+               s.user_id            AS s_user_id,
+               s.created_by         AS s_created_by,
+               s.created_day        AS s_created_at,
+               s.updated_by         AS s_updated_by,
+               s.updated_day        AS s_updated_at,
+
+               lp.id_plot           AS lp_id,
+               lp.code_iot_landplot AS lp_code,
+               lp.name              AS lp_name,
+               lp.area              AS lp_area,
+               lp.soil_type         AS lp_soil_type,
+               lp.longitude         AS lp_longitude,
+               lp.latitude          AS lp_latitude,
+               lp.id_domain         AS lp_domain_id,
+               lp.user_id           AS lp_user_id,
+               lp.created_day       AS lp_created_at,
+               lp.created_by        AS lp_created_by,
+               lp.updated_day       AS lp_updated_at,
+               lp.updated_by        AS lp_updated_by,
+
+               d.id_domain          AS d_id,
+               d.name               AS d_name,
+               d.description        AS d_description,
+               d.code_iot_domain    AS d_code,
+               d.user_id            AS d_user_id,
+               d.created_day        AS d_created_at,
+               d.created_by         AS d_created_by,
+               d.updated_day        AS d_updated_at,
+               d.updated_by         AS d_updated_by,
+
+               u.user_id            AS u_id,
+               u.code_iot_user      AS u_code,
+               u.username           AS u_username,
+               u.ho_va_ten          AS u_fullname,
+               u.email              AS u_email,
+               u.phone_number       AS u_phone,
+               u.created_day        AS u_created_at,
+               u.created_by         AS u_created_by,
+               u.updated_day        AS u_updated_at,
+               u.updated_by         AS u_updated_by
+
+        FROM u_sensor s
+                 LEFT JOIN u_land_plot lp ON s.id_plot = lp.id_plot
+                 LEFT JOIN u_domain d ON s.id_domain = d.id_domain
+                 LEFT JOIN sys_user u ON s.user_id = u.user_id
+        WHERE s.id_sensor = #{sensorId}
+    </select>
+
+    <!-- Count -->
+    <select id="countWithFilter" resultType="int">
+        SELECT COUNT(*)
+        FROM u_sensor s
+        LEFT JOIN u_land_plot lp ON s.id_plot = lp.id_plot
+        LEFT JOIN u_domain d ON s.id_domain = d.id_domain
+        LEFT JOIN sys_user u ON s.user_id = u.user_id
+        <where>
+            <if test="sensorId != null">AND s.id_sensor = #{sensorId}</if>
+            <if test="sensorCode != null and sensorCode != ''">
+                AND s.sensor_code LIKE CONCAT('%', #{sensorCode}, '%')
+            </if>
+            <if test="codeIotLandplot != null and codeIotLandplot != ''">
+                AND lp.code_iot_landplot LIKE CONCAT('%', #{codeIotLandplot}, '%')
+            </if>
+            <if test="codeIotDomain != null and codeIotDomain != ''">
+                AND d.code_iot_domain LIKE CONCAT('%', #{codeIotDomain}, '%')
+            </if>
+            <if test="codeIotUser != null and codeIotUser != ''">
+                AND u.code_iot_user LIKE CONCAT('%', #{codeIotUser}, '%')
+            </if>
+            <if test="userPhone != null and userPhone != ''">
+                AND u.phone_number LIKE CONCAT('%', #{userPhone}, '%')
+            </if>
+            <if test="userName != null and userName != ''">
+                AND LOWER(u.ho_va_ten) LIKE CONCAT('%', LOWER(#{userName}), '%')
+            </if>
+            <if test="status != null">
+                AND s.status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <select id="findAllPagedWithDetailsByUsername" resultMap="SensorWithDetailsResultMap">
+        SELECT
+        -- Sensor
+        s.id_sensor AS s_id,
+        s.sensor_code AS s_code,
+        s.install_date AS s_install_date,
+        s.status AS s_status,
+        s.threshold_soil_ec_max AS s_threshold_soil_ec_max,
+        s.threshold_soil_ec_min AS s_threshold_soil_ec_min,
+        s.threshold_soil_moisture_max AS s_threshold_soil_moisture_max,
+        s.threshold_soil_moisture_min AS s_threshold_soil_moisture_min,
+        s.threshold_soil_temperature_max AS s_threshold_soil_temperature_max,
+        s.threshold_soil_temperature_min AS s_threshold_soil_temperature_min,
+        s.threshold_soil_ph_max AS s_threshold_soil_ph_max,
+        s.threshold_soil_ph_min AS s_threshold_soil_ph_min,
+        s.threshold_nito_max AS s_threshold_nito_max,
+        s.threshold_nito_min AS s_threshold_nito_min,
+        s.threshold_photpho_max AS s_threshold_photpho_max,
+        s.threshold_photpho_min AS s_threshold_photpho_min,
+        s.threshold_kali_max AS s_threshold_kali_max,
+        s.threshold_kali_min AS s_threshold_kali_min,
+        s.threshold_battery_level_max AS s_threshold_battery_level_max,
+        s.threshold_battery_level_min AS s_threshold_battery_level_min,
+        s.threshold_air_temperature_max AS s_threshold_air_temperature_max,
+        s.threshold_air_temperature_min AS s_threshold_air_temperature_min,
+        s.threshold_air_humidity_max AS s_threshold_air_humidity_max,
+        s.threshold_air_humidity_min AS s_threshold_air_humidity_min,
+        s.id_plot AS s_landplot_id,
+        s.id_domain AS s_domain_id,
+        s.user_id AS s_user_id,
+        s.created_by AS s_created_by,
+        s.created_day AS s_created_at,
+        s.updated_by AS s_updated_by,
+        s.updated_day AS s_updated_at,
+
+        -- LandPlot
+        lp.id_plot AS lp_id,
+        lp.code_iot_landplot AS lp_code,
+        lp.name AS lp_name,
+        lp.area AS lp_area,
+        lp.soil_type AS lp_soil_type,
+        lp.longitude AS lp_longitude,
+        lp.latitude AS lp_latitude,
+        lp.id_domain AS lp_domain_id,
+        lp.user_id AS lp_user_id,
+        lp.created_day AS lp_created_at,
+        lp.created_by AS lp_created_by,
+        lp.updated_day AS lp_updated_at,
+        lp.updated_by AS lp_updated_by,
+
+        -- Domain
+        d.id_domain AS d_id,
+        d.name AS d_name,
+        d.description AS d_description,
+        d.code_iot_domain AS d_code,
+        d.user_id AS d_user_id,
+        d.created_day AS d_created_at,
+        d.created_by AS d_created_by,
+        d.updated_day AS d_updated_at,
+        d.updated_by AS d_updated_by,
+
+        -- User
+        u.user_id AS u_id,
+        u.code_iot_user AS u_code,
+        u.username AS u_username,
+        u.ho_va_ten AS u_fullname,
+        u.email AS u_email,
+        u.phone_number AS u_phone,
+        u.created_day AS u_created_at,
+        u.created_by AS u_created_by,
+        u.updated_day AS u_updated_at,
+        u.updated_by AS u_updated_by
+
+        FROM u_sensor s
+        LEFT JOIN u_land_plot lp ON s.id_plot = lp.id_plot
+        LEFT JOIN u_domain d ON s.id_domain = d.id_domain
+        LEFT JOIN sys_user u ON s.user_id = u.user_id
+
+        <where>
+            <if test="sensorId != null">AND s.id_sensor = #{sensorId}</if>
+            <if test="sensorCode != null and sensorCode != ''">
+                AND s.sensor_code LIKE CONCAT('%', #{sensorCode}, '%')
+            </if>
+            <if test="codeIotLandplot != null and codeIotLandplot != ''">
+                AND lp.code_iot_landplot LIKE CONCAT('%', #{codeIotLandplot}, '%')
+            </if>
+            <if test="codeIotDomain != null and codeIotDomain != ''">
+                AND d.code_iot_domain LIKE CONCAT('%', #{codeIotDomain}, '%')
+            </if>
+            <if test="userName != null and userName != ''">
+                AND u.username = #{userName}
+            </if>
+            <if test="status != null">
+                AND s.status = #{status}
+            </if>
+        </where>
+
+        <choose>
+            <when test="sortOrder == 'oldest'">
+                ORDER BY s.install_date ASC
+            </when>
+            <otherwise>
+                ORDER BY s.install_date DESC
+            </otherwise>
+        </choose>
+
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countWithFilterByUsername" resultType="int">
+        SELECT COUNT(*)
+        FROM u_sensor s
+        LEFT JOIN u_land_plot lp ON s.id_plot = lp.id_plot
+        LEFT JOIN u_domain d ON s.id_domain = d.id_domain
+        LEFT JOIN sys_user u ON s.user_id = u.user_id
+        <where>
+            <if test="sensorId != null">AND s.id_sensor = #{sensorId}</if>
+            <if test="sensorCode != null and sensorCode != ''">
+                AND s.sensor_code LIKE CONCAT('%', #{sensorCode}, '%')
+            </if>
+            <if test="codeIotLandplot != null and codeIotLandplot != ''">
+                AND lp.code_iot_landplot LIKE CONCAT('%', #{codeIotLandplot}, '%')
+            </if>
+            <if test="codeIotDomain != null and codeIotDomain != ''">
+                AND d.code_iot_domain LIKE CONCAT('%', #{codeIotDomain}, '%')
+            </if>
+            <if test="userName != null and userName != ''">
+                AND u.username = #{userName}
+            </if>
+            <if test="status != null">
+                AND s.status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <select id="findAllPagedWithDetailsByUserId" resultMap="SensorWithDetailsResultMap">
+        SELECT
+        -- Sensor
+        s.id_sensor AS s_id,
+        s.sensor_code AS s_code,
+        s.install_date AS s_install_date,
+        s.status AS s_status,
+        s.threshold_soil_ec_max AS s_threshold_soil_ec_max,
+        s.threshold_soil_ec_min AS s_threshold_soil_ec_min,
+        s.threshold_soil_moisture_max AS s_threshold_soil_moisture_max,
+        s.threshold_soil_moisture_min AS s_threshold_soil_moisture_min,
+        s.threshold_soil_temperature_max AS s_threshold_soil_temperature_max,
+        s.threshold_soil_temperature_min AS s_threshold_soil_temperature_min,
+        s.threshold_soil_ph_max AS s_threshold_soil_ph_max,
+        s.threshold_soil_ph_min AS s_threshold_soil_ph_min,
+        s.threshold_nito_max AS s_threshold_nito_max,
+        s.threshold_nito_min AS s_threshold_nito_min,
+        s.threshold_photpho_max AS s_threshold_photpho_max,
+        s.threshold_photpho_min AS s_threshold_photpho_min,
+        s.threshold_kali_max AS s_threshold_kali_max,
+        s.threshold_kali_min AS s_threshold_kali_min,
+        s.threshold_battery_level_max AS s_threshold_battery_level_max,
+        s.threshold_battery_level_min AS s_threshold_battery_level_min,
+        s.threshold_air_temperature_max AS s_threshold_air_temperature_max,
+        s.threshold_air_temperature_min AS s_threshold_air_temperature_min,
+        s.threshold_air_humidity_max AS s_threshold_air_humidity_max,
+        s.threshold_air_humidity_min AS s_threshold_air_humidity_min,
+        s.id_plot AS s_landplot_id,
+        s.id_domain AS s_domain_id,
+        s.user_id AS s_user_id,
+        s.created_by AS s_created_by,
+        s.created_day AS s_created_at,
+        s.updated_by AS s_updated_by,
+        s.updated_day AS s_updated_at,
+
+        -- LandPlot
+        lp.id_plot AS lp_id,
+        lp.code_iot_landplot AS lp_code,
+        lp.name AS lp_name,
+        lp.area AS lp_area,
+        lp.soil_type AS lp_soil_type,
+        lp.longitude AS lp_longitude,
+        lp.latitude AS lp_latitude,
+        lp.id_domain AS lp_domain_id,
+        lp.user_id AS lp_user_id,
+        lp.created_day AS lp_created_at,
+        lp.created_by AS lp_created_by,
+        lp.updated_day AS lp_updated_at,
+        lp.updated_by AS lp_updated_by,
+
+        -- Domain
+        d.id_domain AS d_id,
+        d.name AS d_name,
+        d.description AS d_description,
+        d.code_iot_domain AS d_code,
+        d.user_id AS d_user_id,
+        d.created_day AS d_created_at,
+        d.created_by AS d_created_by,
+        d.updated_day AS d_updated_at,
+        d.updated_by AS d_updated_by,
+
+        -- User
+        u.user_id AS u_id,
+        u.code_iot_user AS u_code,
+        u.username AS u_username,
+        u.ho_va_ten AS u_fullname,
+        u.email AS u_email,
+        u.phone_number AS u_phone,
+        u.created_day AS u_created_at,
+        u.created_by AS u_created_by,
+        u.updated_day AS u_updated_at,
+        u.updated_by AS u_updated_by
+
+        FROM u_sensor s
+        LEFT JOIN u_land_plot lp ON s.id_plot = lp.id_plot
+        LEFT JOIN u_domain d ON s.id_domain = d.id_domain
+        LEFT JOIN sys_user u ON s.user_id = u.user_id
+
+        <where>
+            <if test="sensorId != null">AND s.id_sensor = #{sensorId}</if>
+            <if test="sensorCode != null and sensorCode != ''">
+                AND s.sensor_code LIKE CONCAT('%', #{sensorCode}, '%')
+            </if>
+            <if test="codeIotLandplot != null and codeIotLandplot != ''">
+                AND lp.code_iot_landplot LIKE CONCAT('%', #{codeIotLandplot}, '%')
+            </if>
+            <if test="codeIotDomain != null and codeIotDomain != ''">
+                AND d.code_iot_domain LIKE CONCAT('%', #{codeIotDomain}, '%')
+            </if>
+            <if test="userId != null">
+                AND s.user_id = #{userId}
+            </if>
+            <if test="status != null">
+                AND s.status = #{status}
+            </if>
+        </where>
+
+        <choose>
+            <when test="sortOrder == 'oldest'">
+                ORDER BY s.install_date ASC
+            </when>
+            <otherwise>
+                ORDER BY s.install_date DESC
+            </otherwise>
+        </choose>
+
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countWithFilterByUserId" resultType="int">
+        SELECT COUNT(*)
+        FROM u_sensor s
+        LEFT JOIN u_land_plot lp ON s.id_plot = lp.id_plot
+        LEFT JOIN u_domain d ON s.id_domain = d.id_domain
+        LEFT JOIN sys_user u ON s.user_id = u.user_id
+        <where>
+            <if test="sensorId != null">AND s.id_sensor = #{sensorId}</if>
+            <if test="sensorCode != null and sensorCode != ''">
+                AND s.sensor_code LIKE CONCAT('%', #{sensorCode}, '%')
+            </if>
+            <if test="codeIotLandplot != null and codeIotLandplot != ''">
+                AND lp.code_iot_landplot LIKE CONCAT('%', #{codeIotLandplot}, '%')
+            </if>
+            <if test="codeIotDomain != null and codeIotDomain != ''">
+                AND d.code_iot_domain LIKE CONCAT('%', #{codeIotDomain}, '%')
+            </if>
+            <if test="userId != null">
+                AND s.user_id = #{userId}
+            </if>
+            <if test="status != null">
+                AND s.status = #{status}
+            </if>
+        </where>
+    </select>
+
+</mapper>

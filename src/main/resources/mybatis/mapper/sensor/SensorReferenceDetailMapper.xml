@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.iot.iotland.sensor.mapper.SensorReferenceDetailMapper">
+
+    <!-- Map trực tiếp vào DTO detail -->
+    <resultMap id="SensorReferenceDetailResultMap" type="com.iot.iotland.sensor.dto.response.SensorReferenceDetailDtoResponse">
+        <!-- Sensor  -->
+        <association property="sensor" javaType="com.iot.iotland.sensor.dto.response.SensorDtoResponse">
+            <id property="sensorId" column="id_sensor"/>
+            <result property="sensorCode" column="sensor_code"/>
+            <result property="status" column="status"/>
+            <result property="thresholdSoilEcMax" column="threshold_soil_ec_max"/>
+            <result property="thresholdSoilEcMin" column="threshold_soil_ec_min"/>
+            <result property="thresholdSoilMoistureMax" column="threshold_soil_moisture_max"/>
+            <result property="thresholdSoilMoistureMin" column="threshold_soil_moisture_min"/>
+            <result property="thresholdSoilTemperatureMax" column="threshold_soil_temperature_max"/>
+            <result property="thresholdSoilTemperatureMin" column="threshold_soil_temperature_min"/>
+            <result property="thresholdSoilPhMax" column="threshold_soil_ph_max"/>
+            <result property="thresholdSoilPhMin" column="threshold_soil_ph_min"/>
+            <result property="thresholdNitoMax" column="threshold_nito_max"/>
+            <result property="thresholdNitoMin" column="threshold_nito_min"/>
+            <result property="thresholdPhotphoMax" column="threshold_photpho_max"/>
+            <result property="thresholdPhotphoMin" column="threshold_photpho_min"/>
+            <result property="thresholdKaliMax" column="threshold_kali_max"/>
+            <result property="thresholdKaliMin" column="threshold_kali_min"/>
+            <result property="thresholdBatteryLevelMax" column="threshold_battery_level_max"/>
+            <result property="thresholdBatteryLevelMin" column="threshold_battery_level_min"/>
+            <result property="thresholdAirTemperatureMax" column="threshold_air_temperature_max"/>
+            <result property="thresholdAirTemperatureMin" column="threshold_air_temperature_min"/>
+            <result property="thresholdAirHumidityMax" column="threshold_air_humidity_max"/>
+            <result property="thresholdAirHumidityMin" column="threshold_air_humidity_min"/>
+            <result property="landPlotId" column="id_plot"/>
+            <result property="domainId" column="id_domain"/>
+            <result property="userId" column="user_id"/>
+            <result property="installDate" column="install_date"/>
+            <result property="createdAt" column="created_day"/>
+            <result property="createdBy" column="created_by"/>
+            <result property="updatedAt" column="updated_day"/>
+            <result property="updatedBy" column="updated_by"/>
+        </association>
+
+        <!-- LandPlot -->
+        <association property="landPlot" javaType="com.iot.iotland.landplot.dto.response.LandPlotResponseDto">
+            <id     property="landPlotId" column="lp_id"/>
+            <result property="name"       column="lp_name"/>
+            <result property="area"       column="lp_area"/>
+            <result property="soilType"   column="lp_soil_type"/>
+            <result property="longitude"  column="lp_longitude"/>
+            <result property="latitude"   column="lp_latitude"/>
+            <result property="domainId"   column="lp_domain_id"/>
+            <result property="userId"     column="lp_user_id"/>
+            <result property="createdAt"  column="lp_created_at"/>
+            <result property="createdBy"  column="lp_created_by"/>
+            <result property="updatedAt"  column="lp_updated_at"/>
+            <result property="updatedBy"  column="lp_updated_by"/>
+        </association>
+
+        <!-- Domain -->
+         <association property="domain" javaType="com.iot.iotland.domain.dto.response.DomainDtoResponse">
+            <id     property="domainId"     column="d_id"/>
+            <result property="name"         column="d_name"/>
+            <result property="description"  column="d_description"/>
+            <result property="codeIotDomain" column="d_code"/>
+            <result property="userId"       column="d_user_id"/>
+            <result property="createdAt"    column="d_created_at"/>
+            <result property="createdBy"    column="d_created_by"/>
+            <result property="updatedAt"    column="d_updated_at"/>
+            <result property="updatedBy"    column="d_updated_by"/>
+        </association>
+    </resultMap>
+
+      <!-- xài dynamic sql để giảm tình trạng xài quá nhiều queri cho 1 requesst -->
+    <select id="findSensorWithReferencesDetails" resultMap="SensorReferenceDetailResultMap">
+        SELECT
+            s.id_sensor, s.sensor_code, s.install_date, s.status,
+            s.threshold_soil_ec_max, s.threshold_soil_moisture_max,
+            s.threshold_soil_ec_min, s.threshold_soil_moisture_max,
+            s.threshold_soil_ec_min, s.threshold_soil_moisture_min,
+            s.threshold_soil_temperature_max, s.threshold_soil_ph_max,
+            s.threshold_soil_temperature_min, s.threshold_soil_ph_max,
+            s.threshold_soil_temperature_min, s.threshold_soil_ph_min,
+            s.threshold_nito_max, s.threshold_photpho_max, s.threshold_kali_max,
+            s.threshold_nito_min, s.threshold_photpho_max, s.threshold_kali_max,
+            s.threshold_nito_min, s.threshold_photpho_min, s.threshold_kali_max,
+            s.threshold_battery_level_max, s.threshold_air_temperature_max,
+            s.threshold_battery_level_min, s.threshold_air_temperature_max,
+            s.threshold_battery_level_min, s.threshold_air_temperature_min,
+            s.threshold_air_humidity_max,
+            s.threshold_air_humidity_min,
+            s.id_plot, s.id_domain, s.user_id,
+            s.created_by, s.created_day, s.updated_by, s.updated_day
+
+            <if test="includeLandPlot">
+                ,lp.id_plot as lp_id,
+                lp.name as lp_name,
+                lp.area as lp_area,
+                lp.soil_type as lp_soil_type,
+                lp.longitude as lp_longitude,
+                lp.latitude as lp_latitude,
+                lp.id_domain as lp_domain_id,
+                lp.user_id as lp_user_id,
+                lp.created_day as lp_created_at,
+                lp.created_by as lp_created_by,
+                lp.updated_day as lp_updated_at,
+                lp.updated_by as lp_updated_by
+            </if>
+
+            <if test="includeDomain">
+               ,d.id_domain as d_id,
+                d.name as d_name,
+                d.description as d_description,
+                d.code_iot_domain as d_code,
+                d.user_id as d_user_id,
+                d.created_day as d_created_at,
+                d.created_by as d_created_by,
+                d.updated_day as d_updated_at,
+                d.updated_by as d_updated_by
+            </if>
+
+        FROM u_sensor s
+
+        <if test="includeLandPlot">
+            LEFT JOIN u_land_plot lp ON s.id_plot = lp.id_plot
+        </if>
+        <if test="includeDomain">
+            LEFT JOIN u_domain d ON s.id_domain = d.id_domain
+        </if>
+
+        WHERE s.id_sensor = #{sensorId}
+    </select>
+
+</mapper>

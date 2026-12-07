@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+  layout:decorate="~{layout/main-layout}"
+>
+  <head>
+    <title layout:title-content="Quản lý lịch sử cảm biến">
+      Quản lý lịch sử cảm biến
+    </title>
+    <link rel="stylesheet" th:href="@{/css/pages/user.css}" />
+    <link rel="stylesheet" th:href="@{/css/components/table.css}" />
+  </head>
+
+  <body>
+    <section layout:fragment="content">
+      <div>
+        <!-- SEARCH & ACTION: Giống y hệt user page -->
+        <div class="d-flex justify-content-between">
+          <div id="search-container" class="search-wrapper"></div>
+          <div class="d-flex justify-content-center align-items-center">
+            <button
+              id="btnCreateSensorHistory"
+              class="btn-create h-50"
+              type="button"
+            >
+              <i class="bi bi-plus-lg"></i> Tạo mới
+            </button>
+          </div>
+        </div>
+        <!-- MAIN CONTENT: Layout Master-Detail giống user page -->
+        <div class="d-flex master-detail-wrapper">
+          <div id="master-detail-wrapper" class="master-detail-wrapper w-100">
+            <div id="masterPanel" class="master-panel">
+              <div id="sensorHistoryTableContainer"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCRIPTS: JavaScript theo pattern user -->
+    <section layout:fragment="scripts">
+      <script
+        type="module"
+        th:src="@{/js/pages/sensorhistory/sensor-history.page.js}"
+      ></script>
+    </section>
+  </body>
+</html>

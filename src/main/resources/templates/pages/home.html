@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html
+        xmlns:th="http://www.thymeleaf.org"
+        xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+        layout:decorate="~{layout/main-layout}"
+>
+<head>
+    <title layout:title-content="Trang chủ">Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/pages/dashboard.css}"/>
+    <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+</head>
+<body>
+<section layout:fragment="content">
+    <!-- Header -->
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">
+            <i class="bi bi-grid-fill"></i>
+            Tổng quan hệ thống
+        </h1>
+        <p class="dashboard-subtitle">
+            Cập nhật đến ngày <span id="nowDate"></span>
+        </p>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- Summary Cards -->
+        <div class="summary-section">
+            <div class="summary-cards">
+                <div class="summary-card" id="cardUsers">
+                    <div class="card-icon">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                    <div class="card-content">
+                        <div class="card-title">Người dùng</div>
+                        <div class="card-value" id="summaryUsers">
+                            <span class="loading"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="summary-card" id="cardDomains">
+                    <div class="card-icon">
+                        <i class="bi bi-diagram-3-fill"></i>
+                    </div>
+                    <div class="card-content">
+                        <div class="card-title">Miền đất</div>
+                        <div class="card-value" id="summaryDomains">
+                            <span class="loading"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="summary-card" id="cardSensors">
+                    <div class="card-icon">
+                        <i class="bi bi-cpu-fill"></i>
+                    </div>
+                    <div class="card-content">
+                        <div class="card-title">Cảm biến</div>
+                        <div class="card-value" id="summarySensors">
+                            <span class="loading"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 1: Soil Metrics (Full Width) -->
+        <!--<div class="section-row">
+            <div class="chart-card chart-card-fullwidth">
+                <h5 class="chart-title">
+                    <i class="bi bi-graph-up"></i>
+                    Chỉ số trung bình theo loại đất
+                </h5>
+                <div
+                        class="chart-container chart-container-large"
+                        id="chartSoilMetrics"
+                ></div>
+            </div>
+        </div>-->
+
+        <!-- Row 2: 3 Pie Charts -->
+        <div class="section-row">
+            <div class="row-3-cols" id="rowCharts">
+                <div class="chart-card">
+                    <h5 class="chart-title">
+                        <i class="bi bi-award-fill"></i>
+                        Chất lượng đất
+                    </h5>
+                    <div class="chart-container" id="chartSoilQuality"></div>
+                </div>
+
+                <div class="chart-card">
+                    <h5 class="chart-title">
+                        <i class="bi bi-cpu-fill"></i>
+                        Trạng thái cảm biến
+                    </h5>
+                    <div class="chart-container" id="chartSensorStatus"></div>
+                </div>
+
+                <div class="chart-card" id="cardUserRole">
+                    <h5 class="chart-title">
+                        <i class="bi bi-people-fill"></i>
+                        Phân quyền
+                    </h5>
+                    <div class="chart-container" id="chartUserRole"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 3: Rankings & Battery -->
+        <div class="section-row">
+            <div class="row-2-cols">
+                <div class="chart-card">
+                    <h5 class="chart-title">
+                        <i class="bi bi-trophy-fill"></i>
+                        Top 10 miền đất lớn nhất
+                    </h5>
+                    <div
+                            class="chart-container chart-container-medium"
+                            id="chartTopDomains"
+                    ></div>
+                </div>
+
+                <div class="chart-card">
+                    <h5 class="chart-title">
+                        <i class="bi bi-battery-charging"></i>
+                        Phân bố mức pin
+                    </h5>
+                    <div
+                            class="chart-container chart-container-medium"
+                            id="chartBatteryDistribution"
+                    ></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 4: Area & Users -->
+        <!--<div class="section-row">
+            <div class="row-2-cols">
+                <div class="chart-card">
+                    <h5 class="chart-title">
+                        <i class="bi bi-geo-alt-fill"></i>
+                        Diện tích theo loại đất
+                    </h5>
+                    <div
+                            class="chart-container chart-container-medium"
+                            id="chartSoilType"
+                    ></div>
+                </div>
+
+                <div class="chart-card">
+                    <h5 class="chart-title">
+                        <i class="bi bi-star-fill"></i>
+                        Top 10 người dùng tích cực
+                    </h5>
+                    <div
+                            class="chart-container chart-container-medium"
+                            id="chartTopUsers"
+                    ></div>
+                </div>
+            </div>
+        </div>-->
+
+        <!-- Row 5: Trends (Full Width with 3 Charts) -->
+        <!--<div class="trends-section">
+            <div class="section-header">
+                <h3 class="section-title">
+                    <i class="bi bi-graph-up-arrow"></i>
+                    Xu hướng phát triển 6 tháng gần đây
+                </h3>
+            </div>
+
+            <div class="trends-grid">
+                <div class="chart-card">
+                    <h5 class="chart-title">
+                        <i class="bi bi-people"></i>
+                        Người dùng mới
+                    </h5>
+                    <div
+                            class="chart-container chart-container-small"
+                            id="chartUserMonthly"
+                    ></div>
+                </div>
+
+                <div class="chart-card">
+                    <h5 class="chart-title">
+                        <i class="bi bi-diagram-3"></i>
+                        Miền đất mới
+                    </h5>
+                    <div
+                            class="chart-container chart-container-small"
+                            id="chartDomainMonthly"
+                    ></div>
+                </div>
+
+                <div class="chart-card">
+                    <h5 class="chart-title">
+                        <i class="bi bi-cpu"></i>
+                        Cảm biến mới
+                    </h5>
+                    <div
+                            class="chart-container chart-container-small"
+                            id="chartSensorMonthly"
+                    ></div>
+                </div>
+            </div>
+        </div>-->
+    </div>
+</section>
+<section layout:fragment="scripts">
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const user = /*[[${user}]]*/ null;
+        if (user) {
+            localStorage.setItem("loggedUserIotLand", JSON.stringify(user));
+            console.log("👤 Logged user:", user);
+        }
+        /*]]>*/
+    </script>
+    <script
+            type="module"
+            th:src="@{/js/pages/dashboard/dashboard.page.js}"
+    ></script>
+    <script>
+        const nowDateEl = document.getElementById("nowDate");
+        nowDateEl.textContent = new Date().toLocaleDateString("vi-VN");
+    </script>
+</section>
+</body>
+</html>

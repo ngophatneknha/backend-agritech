@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+  layout:decorate="~{layout/main-layout}"
+>
+  <head>
+    <title layout:title-content="Landplots">Quản lý Lô Đất</title>
+    <link rel="stylesheet" th:href="@{/css/pages/landplot.css}" />
+    <link rel="stylesheet" th:href="@{/css/components/table.css}" />
+    <link rel="stylesheet" th:href="@{/css/components/detail.cards.css}" />
+  </head>
+  <body>
+    <section layout:fragment="content">
+      <div>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div id="search-container" class="search-wrapper"></div>
+          <div class="d-flex justify-content-center align-items-center">
+            <button id="newLandPlotBtn" class="btn-create h-50">
+              <i class="bi bi-plus-lg"></i> Thêm Lô Đất
+            </button>
+          </div>
+        </div>
+
+        <div class="d-flex master-detail-wrapper">
+          <div id="master-detail-wrapper" class="master-detail-wrapper w-100">
+            <div id="masterPanel" class="master-panel">
+              <div id="landPlotTableContainer"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section layout:fragment="scripts">
+      <script
+        type="module"
+        th:src="@{/js/pages/landplot/landplot.page.js}"
+      ></script>
+    </section>
+  </body>
+</html>

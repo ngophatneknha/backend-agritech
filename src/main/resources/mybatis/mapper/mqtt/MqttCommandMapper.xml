@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.iot.iotland.mqtt.mapper.MqttCommandMapper">
+
+    <!-- ===================== -->
+    <!-- Result Map -->
+    <!-- ===================== -->
+    <resultMap id="MqttCommandResultMap" type="com.iot.iotland.mqtt.entity.MqttCommand">
+        <id property="id" column="id"/>
+
+        <result property="commandId" column="command_id"/>
+        <result property="userCode" column="user_code"/>
+
+        <result property="codeIotDomain" column="code_iot_domain"/>
+        <result property="codeIotPump" column="code_iot_pump"/>
+        <result property="sensorCode" column="sensor_code"/>
+
+        <result property="action" column="action"/>
+        <result property="payload" column="payload"/>
+
+        <!-- enum -->
+        <result property="status" column="status"/>
+
+        <result property="mqttTopic" column="mqtt_topic"/>
+        <result property="qos" column="qos"/>
+
+        <result property="retryCount" column="retry_count"/>
+        <result property="maxRetry" column="max_retry"/>
+
+        <result property="createdDay" column="created_day"/>
+        <result property="sentAt" column="sent_at"/>
+        <result property="ackAt" column="ack_at"/>
+        <result property="completedAt" column="completed_at"/>
+        <result property="timeoutAt" column="timeout_at"/>
+
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="updatedDay" column="updated_day"/>
+        <result property="duration" column="duration"/>
+    </resultMap>
+
+    <!-- ===================== -->
+    <!-- Base SQL -->
+    <!-- ===================== -->
+    <sql id="MqttCommandColumns">
+        SELECT id,
+               command_id,
+               user_code,
+               code_iot_domain,
+               code_iot_pump,
+               sensor_code, action, payload, status, mqtt_topic, qos, retry_count, max_retry, created_day, sent_at, ack_at, completed_at, timeout_at, created_by, updated_by, updated_day, duration
+        FROM mqtt_commands
+    </sql>
+
+    <!-- ===================== -->
+    <!-- INSERT -->
+    <!-- ===================== -->
+    <insert id="insertNewMqttCommand"
+            parameterType="com.iot.iotland.mqtt.entity.MqttCommand"
+            useGeneratedKeys="true"
+            keyProperty="id">
+
+        INSERT INTO mqtt_commands (command_id,
+                                   user_code,
+                                   code_iot_domain,
+                                   code_iot_pump,
+                                   sensor_code,
+                                   action,
+                                   payload,
+                                   status,
+                                   mqtt_topic,
+                                   qos,
+                                   retry_count,
+                                   max_retry,
+                                   created_day,
+                                   created_by,
+                                   duration)
+        VALUES (#{commandId},
+                #{userCode},
+                #{codeIotDomain},
+                #{codeIotPump},
+                #{sensorCode},
+                #{action},
+                #{payload},
+                #{status},
+                #{mqttTopic},
+                #{qos},
+                #{retryCount},
+                #{maxRetry},
+                COALESCE(#{createdDay}, DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 HOUR)),
+                #{createdBy},
+                #{duration})
+    </insert>
+
+    <!-- ===================== -->
+    <!-- UPDATE -->
+    <!-- ===================== -->
+
+    <!-- update toàn bộ (trừ id, created_day) -->
+    <update id="update" parameterType="com.iot.iotland.mqtt.entity.MqttCommand">
+        UPDATE mqtt_commands
+        SET
+        status = #{status},
+        retry_count = #{retryCount},
+        mqtt_topic = #{mqttTopic},
+        qos = #{qos},
+        updated_day = COALESCE(#{updatedDay}, DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 HOUR)),
+        updated_by = #{updatedBy}
+
+        <if test="duration != null">, duration = #{duration}</if>
+        <if test="sentAt != null">, sent_at = #{sentAt}</if>
+        <if test="ackAt != null">, ack_at = #{ackAt}</if>
+        <if test="completedAt != null">, completed_at = #{completedAt}</if>
+        <if test="timeoutAt != null">, timeout_at = #{timeoutAt}</if>
+
+        WHERE id = #{id}
+    </update>
+
+    <!-- update status riêng (hay dùng nhất trong MQTT flow) -->
+    <update id="updateStatus">
+        UPDATE mqtt_commands
+        SET status      = #{status},
+            updated_day = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 HOUR)
+        WHERE id = #{id}
+    </update>
+
+    <!-- tăng retry -->
+    <update id="increaseRetry">
+        UPDATE mqtt_commands
+        SET retry_count = retry_count + 1,
+            updated_day = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 HOUR)
+        WHERE id = #{id}
+    </update>
+
+    <!-- ===================== -->
+    <!-- DELETE -->
+    <!-- ===================== -->
+    <delete id="deleteById" parameterType="int">
+        DELETE
+        FROM mqtt_commands
+        WHERE id = #{id}
+    </delete>
+
+    <!-- ===================== -->
+    <!-- SELECT -->
+    <!-- ===================== -->
+
+    <select id="findById" resultMap="MqttCommandResultMap">
+        <include refid="MqttCommandColumns"/>
+        WHERE id = #{id}
+    </select>
+
+    <select id="findByCommandId" resultMap="MqttCommandResultMap">
+        <include refid="MqttCommandColumns"/>
+        WHERE command_id = #{commandId}
+    </select>
+
+    <select id="findAll" resultMap="MqttCommandResultMap">
+        <include refid="MqttCommandColumns"/>
+        ORDER BY created_day DESC
+    </select>
+
+    <select id="findAllPaged" resultMap="MqttCommandResultMap">
+        <include refid="MqttCommandColumns"/>
+        ORDER BY created_day DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="findByStatus" resultMap="MqttCommandResultMap">
+        <include refid="MqttCommandColumns"/>
+        WHERE status = #{status}
+        ORDER BY created_day ASC
+    </select>
+
+    <select id="findTimeoutCommands" resultMap="MqttCommandResultMap">
+        <include refid="MqttCommandColumns"/>
+        WHERE
+        status IN ('CREATED','SENT')
+        AND timeout_at IS NOT NULL
+        AND timeout_at &lt; NOW()
+    </select>
+
+    <!-- ===================== -->
+    <!-- COUNT / EXISTS -->
+    <!-- ===================== -->
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*)
+        FROM mqtt_commands
+    </select>
+
+    <select id="existsByCommandId" resultType="boolean">
+        SELECT COUNT(1) > 0
+        FROM mqtt_commands
+        WHERE command_id = #{commandId}
+    </select>
+
+</mapper>

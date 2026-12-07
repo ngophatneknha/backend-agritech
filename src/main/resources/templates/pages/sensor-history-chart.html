@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+  layout:decorate="~{layout/main-layout}"
+>
+  <head>
+    <title layout:title-content="Biểu đồ lịch sử cảm biến">
+      Biểu đồ lịch sử cảm biến
+    </title>
+    <link rel="stylesheet" th:href="@{/css/components/table.css}" />
+    <link rel="stylesheet" th:href="@{/css/pages/sensor-chart.css}" />
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+
+  <body>
+    <section layout:fragment="content">
+      <div class="d-flex justify-content-end mb-3">
+        <button
+          class="btn btn-primary"
+          onclick="window.open('/sensors', '_self'); window.close();"
+        >
+          <i class="bi bi-arrow-bar-left"></i> Quay về
+        </button>
+      </div>
+      <!-- Bộ lọc -->
+      <div class="filter-box">
+        <label>Mã cảm biến:</label>
+        <input
+          type="number"
+          id="sensorId"
+          placeholder="Nhập mã cảm biến"
+          style="width: 120px"
+        />
+        <label>Ngày bắt đầu:</label>
+        <input type="date" id="startDate" />
+        <label>Ngày kết thúc:</label>
+        <input type="date" id="endDate" />
+        <button
+          onclick="window.sensorChart?.loadData()"
+          class="btn btn-primary"
+        >
+          Lọc
+        </button>
+      </div>
+
+      <!-- Section 1: Thông số hiện tại -->
+      <div class="kpi-grid">
+        <!-- Nhiệt độ đất -->
+        <div class="kpi-card">
+          <div class="kpi-title">
+            <i data-lucide="thermometer-sun"></i>
+            <b>Nhiệt độ đất</b>
+          </div>
+          <div id="kpi-soilTemp" class="kpi-value">22.3 °C</div>
+        </div>
+
+        <!-- Độ ẩm đất -->
+        <div class="kpi-card">
+          <div class="kpi-title">
+            <i data-lucide="droplet"></i>
+            <b>Độ ẩm đất</b>
+          </div>
+          <div id="kpi-soilMoist" class="kpi-value">25.7 %</div>
+        </div>
+
+        <!-- pH -->
+        <div class="kpi-card">
+          <div class="kpi-title">
+            <i data-lucide="flask-conical"></i>
+            <b>pH</b>
+          </div>
+          <div id="kpi-ph" class="kpi-value">6.6</div>
+        </div>
+
+        <!-- EC -->
+        <div class="kpi-card">
+          <div class="kpi-title">
+            <i data-lucide="activity"></i>
+            <b>EC</b>
+          </div>
+          <div id="kpi-ec" class="kpi-value">1.3</div>
+        </div>
+
+        <!-- Pin -->
+        <div class="kpi-card">
+          <div class="kpi-title">
+            <i data-lucide="battery-charging"></i>
+            <b>Pin</b>
+          </div>
+          <div id="kpi-battery" class="kpi-value">93.0 %</div>
+        </div>
+
+        <!-- Nhiệt độ KK -->
+        <div class="kpi-card">
+          <div class="kpi-title">
+            <i data-lucide="thermometer"></i>
+            <b>Nhiệt độ KK</b>
+          </div>
+          <div id="kpi-airTemp" class="kpi-value">28.6 °C</div>
+        </div>
+
+        <!-- Độ ẩm KK -->
+        <div class="kpi-card">
+          <div class="kpi-title">
+            <i data-lucide="wind"></i>
+            <b>Độ ẩm KK</b>
+          </div>
+          <div id="kpi-airHum" class="kpi-value">70.2 %</div>
+        </div>
+
+        <!-- N -->
+        <div class="kpi-card">
+          <div class="kpi-title">
+            <i data-lucide="leaf"></i>
+            <b>N (mg/kg)</b>
+          </div>
+          <div id="kpi-n" class="kpi-value">0.1</div>
+        </div>
+
+        <!-- P -->
+        <div class="kpi-card">
+          <div class="kpi-title">
+            <i data-lucide="beaker"></i>
+            <b>P (mg/kg)</b>
+          </div>
+          <div id="kpi-p" class="kpi-value">0.1</div>
+        </div>
+
+        <!-- K -->
+        <div class="kpi-card">
+          <div class="kpi-title">
+            <i data-lucide="circle-dot"></i>
+            <b>K (mg/kg)</b>
+          </div>
+          <div id="kpi-k" class="kpi-value">0.2</div>
+        </div>
+      </div>
+
+      <!-- Section 2: Các biểu đồ -->
+      <div class="charts-grid">
+        <div class="chart-card"><canvas id="chart-temp-hum"></canvas></div>
+        <div class="chart-card"><canvas id="chart-ph"></canvas></div>
+        <div class="chart-card"><canvas id="chart-ec"></canvas></div>
+        <div class="chart-card" style="grid-column: 1/-1; height: 360px">
+          <canvas id="chart-npk"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section layout:fragment="scripts">
+      <script
+        type="module"
+        th:src="@{/js/pages/sensor-chart/sensor-chart.page.js}"
+      ></script>
+      <script>
+        lucide.createIcons();
+      </script>
+      <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+    </section>
+  </body>
+</html>

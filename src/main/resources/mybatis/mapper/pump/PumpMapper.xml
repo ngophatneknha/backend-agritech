@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.iot.iotland.pump.mapper.PumpMapper">
+
+    <resultMap id="PumpResultMap" type="com.iot.iotland.pump.entity.Pump">
+        <id property="idPump" column="id_pump"/>
+        <result property="pumpName" column="pump_name"/>
+        <result property="pumpMode" column="pump_mode"/>
+        <result property="startTime" column="start_time"/>
+        <result property="endTime" column="end_time"/>
+        <result property="isActive" column="is_active"/>
+        <result property="idDomain" column="id_domain"/>
+        <result property="createdAt" column="created_day"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedAt" column="updated_day"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="codeIotPump" column="code_iot_pump"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="Pump" useGeneratedKeys="true" keyProperty="idPump">
+        INSERT INTO u_pump_v2 (pump_name,
+                               pump_mode,
+                               start_time,
+                               end_time,
+                               is_active,
+                               id_domain,
+                               created_day,
+                               created_by,
+                               updated_day,
+                               updated_by,
+                               code_iot_pump)
+        VALUES (#{pumpName},
+                #{pumpMode},
+                #{startTime, jdbcType=TIMESTAMP},
+                #{endTime, jdbcType=TIMESTAMP},
+                #{isActive},
+                #{idDomain},
+                NOW(),
+                #{createdBy},
+                NOW(),
+                #{updatedBy},
+                #{codeIotPump})
+    </insert>
+
+    <update id="update" parameterType="Pump">
+        UPDATE u_pump_v2
+        SET pump_name     = #{pumpName},
+            pump_mode     = #{pumpMode},
+            start_time    = #{startTime, jdbcType=TIMESTAMP},
+            end_time      = #{endTime, jdbcType=TIMESTAMP},
+            is_active     = #{isActive},
+            id_domain     = #{idDomain},
+            updated_day   = NOW(),
+            updated_by    = #{updatedBy}
+        WHERE id_pump = #{idPump}
+    </update>
+
+    <!-- Cập nhật code_iot_pump riêng -->
+    <update id="updateCode">
+        UPDATE u_pump_v2
+        SET code_iot_pump = #{code},
+            updated_day   = NOW()
+        WHERE id_pump = #{idPump}
+    </update>
+
+    <delete id="deleteById" parameterType="int">
+        DELETE
+        FROM u_pump_v2
+        WHERE id_pump = #{idPump}
+    </delete>
+
+    <sql id="Pump">
+        SELECT id_pump,
+               pump_name,
+               pump_mode,
+               start_time,
+               end_time,
+               is_active,
+               id_domain,
+               created_day,
+               created_by,
+               updated_day,
+               updated_by,
+               code_iot_pump
+        FROM u_pump_v2
+    </sql>
+
+    <select id="findAll" resultMap="PumpResultMap">
+        <include refid="Pump"/>
+        ORDER BY created_day DESC
+    </select>
+
+    <select id="findAllPaged" resultMap="PumpResultMap">
+        <include refid="Pump"/>
+        <where>
+            <if test="iotCodePump != null and iotCodePump != ''">
+                AND code_iot_pump LIKE CONCAT('%', #{iotCodePump}, '%')
+            </if>
+            <if test="iotCodeDomain != null and iotCodeDomain != ''">
+                AND id_domain LIKE CONCAT('%', #{iotCodeDomain}, '%')
+            </if>
+        </where>
+        ORDER BY created_day DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*)
+        FROM u_pump_v2
+        <where>
+            <if test="iotCodePump != null and iotCodePump != ''">
+                AND code_iot_pump LIKE CONCAT('%', #{iotCodePump}, '%')
+            </if>
+            <if test="iotCodeDomain != null and iotCodeDomain != ''">
+                AND id_domain LIKE CONCAT('%', #{iotCodeDomain}, '%')
+            </if>
+        </where>
+    </select>
+
+    <select id="findById" resultMap="PumpResultMap">
+        <include refid="Pump"/>
+        WHERE id_pump = #{idPump}
+    </select>
+
+    <select id="findByDomainId" resultMap="PumpResultMap">
+        <include refid="Pump"/>
+        WHERE id_domain = #{idDomain}
+        ORDER BY created_day DESC
+    </select>
+
+    <select id="findByCodePump" parameterType="string" resultMap="PumpResultMap">
+        <include refid="Pump"/>
+        WHERE code_iot_pump = #{codePump}
+    </select>
+
+    <select id="findNewPump" resultMap="PumpResultMap">
+        <include refid="Pump"/>
+        ORDER BY id_pump DESC
+        LIMIT 1
+    </select>
+
+    <!-- Validation helpers -->
+    <select id="existsById" parameterType="int" resultType="boolean">
+        SELECT COUNT(1) > 0
+        FROM u_pump_v2
+        WHERE id_pump = #{idPump}
+    </select>
+
+    <select id="existsByDomainId" parameterType="string" resultType="boolean">
+        SELECT COUNT(1) > 0
+        FROM u_pump_v2
+        WHERE id_domain = #{idDomain}
+    </select>
+
+    <select id="existsByCodePump" parameterType="string" resultType="boolean">
+        SELECT COUNT(1) > 0
+        FROM u_pump_v2
+        WHERE code_iot_pump = #{codeIotPump}
+    </select>
+
+    <select id="countByCodePump" parameterType="string" resultType="int">
+        SELECT COUNT(1)
+        FROM u_pump_v2
+        WHERE code_iot_pump = #{codeIotPump}
+    </select>
+
+</mapper>
